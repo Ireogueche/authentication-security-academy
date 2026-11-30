@@ -1,1 +1,122 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Review your shopping cart at Probe Shop.">
+  <title>Your Cart | Probe Shop</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">P</span>
+        <span>Probe<span class="brand-light">Shop</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="products.html">Shop</a>
+        <a href="orders.html">Orders</a>
+        <a href="account.html">My Account</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="cart-link active" href="cart.html">
+          Cart <span class="cart-count" id="cart-count">0</span>
+        </a>
+        <a class="login-link" href="login.html">Sign in</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="cart-page">
+      <div class="container">
+
+        <div class="cart-page-heading">
+          <div>
+            <p class="cart-eyebrow">YOUR SHOPPING BAG</p>
+            <h1>Your Cart</h1>
+            <p>Review your selected items before proceeding to checkout.</p>
+          </div>
+          <a href="products.html" class="continue-shopping">Continue Shopping</a>
+        </div>
+
+        <div class="cart-layout">
+
+          <section class="cart-items-panel">
+            <div class="cart-panel-heading">
+              <h2>Cart Items</h2>
+              <span id="cart-item-count">0 items</span>
+            </div>
+
+            <div id="cart-items">
+              <!-- Cart items are displayed here by JavaScript. -->
+            </div>
+
+            <div class="empty-cart" id="empty-cart" hidden>
+              <div class="empty-cart-icon">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <path d="M9 12h7l6 29h25l7-21H19" fill="none"
+                    stroke="currentColor" stroke-width="3"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="27" cy="51" r="3" fill="currentColor"/>
+                  <circle cx="46" cy="51" r="3" fill="currentColor"/>
+                </svg>
+              </div>
+              <h3>Your cart is empty</h3>
+              <p>You haven't added any products to your cart yet.</p>
+              <a href="products.html" class="cart-primary-button">Explore Products</a>
+            </div>
+          </section>
+
+          <aside class="cart-summary">
+            <h2>Order Summary</h2>
+
+            <div class="summary-line">
+              <span>Subtotal</span>
+              <strong id="cart-subtotal">₦0</strong>
+            </div>
+
+            <div class="summary-line">
+              <span>Delivery</span>
+              <strong>Calculated at checkout</strong>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-total">
+              <span>Estimated Total</span>
+              <strong id="cart-total">₦0</strong>
+            </div>
+
+            <a href="checkout.html" class="cart-checkout-button" id="checkout-button">
+              Proceed to Checkout
+            </a>
+
+            <p class="cart-security-note">
+              This is a fictional shopping environment created for
+              controlled cybersecurity assessment.
+            </p>
+          </aside>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© 2026 Probe Shop. A fictional shopping environment.</p>
+      <p>Created for controlled cybersecurity learning and assessment.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
