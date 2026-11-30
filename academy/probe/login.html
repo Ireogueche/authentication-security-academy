@@ -1,16 +1,143 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Probe Shop</title>
+  <meta name="description" content="Sign in to your Probe Shop customer account.">
+  <title>Sign In | Probe Shop</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main>
-    <h1>Probe Shop</h1>
-    <p>This page is under development.</p>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">P</span>
+        <span>Probe<span class="brand-light">Shop</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="products.html">Shop</a>
+        <a href="orders.html">Orders</a>
+        <a href="account.html">My Account</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="cart-link" href="cart.html">
+          Cart <span class="cart-count" id="cart-count">0</span>
+        </a>
+        <a class="login-link active" href="login.html">Sign in</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="checkout-page">
+    <div class="container">
+
+      <div class="checkout-heading">
+        <p class="checkout-eyebrow">WELCOME BACK</p>
+        <h1>Sign in to your account</h1>
+        <p>
+          Access your account to manage your details and keep track
+          of your shopping activity.
+        </p>
+      </div>
+
+      <section class="checkout-form-panel"
+        aria-labelledby="login-form-heading"
+        style="max-width: 560px; margin: 0 auto;">
+
+        <h2 id="login-form-heading">Customer sign in</h2>
+        <p class="checkout-section-description">
+          Enter your account details below.
+        </p>
+
+        <form id="login-form">
+
+          <div class="checkout-fields">
+
+            <div class="checkout-field full-width">
+              <label for="login-email">Email address</label>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              >
+            </div>
+
+            <div class="checkout-field full-width">
+              <label for="login-password">Password</label>
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              >
+            </div>
+
+          </div>
+
+          <p class="checkout-form-message" role="status">
+            Authentication is not connected yet. This form is
+            currently a frontend demonstration.
+          </p>
+
+          <button type="button" class="checkout-submit-button" disabled>
+            Sign in — coming with backend
+          </button>
+
+          <p class="checkout-disclaimer">
+            No password is submitted or stored by this demonstration form.
+          </p>
+
+        </form>
+
+        <div style="margin-top: 22px; text-align: center;">
+          <p style="font-size: 13px; color: var(--muted);">
+            Don't have an account?
+            <a href="register.html"
+              style="color: var(--blue); font-weight: 700;">
+              Create an account
+            </a>
+          </p>
+        </div>
+
+      </section>
+
+      <div style="text-align: center; margin-top: 25px;">
+        <a href="products.html" class="checkout-back-link">
+          ← Continue shopping
+        </a>
+      </div>
+
+    </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <a href="index.html" class="brand footer-brand">
+        <span class="brand-mark">P</span>
+        <span>Probe<span class="brand-light">Shop</span></span>
+      </a>
+
+      <p>
+        A fictional e-commerce application developed for
+        cybersecurity education and practical security assessment.
+      </p>
+
+      <span class="copyright">
+        © 2026 Probe Shop. Educational project.
+      </span>
+    </div>
+  </footer>
+
   <script src="js/main.js"></script>
 </body>
 </html>
