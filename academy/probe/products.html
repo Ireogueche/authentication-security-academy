@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Probe Shop — a fictional online store created for a hands-on web application security assessment project.">
-  <title>Probe Shop | Online Store</title>
+  <meta name="description" content="Explore the Probe Shop product catalogue. Browse electronics, accessories, home essentials and fashion.">
+  <title>Shop Products | Probe Shop</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,8 +18,8 @@
       </a>
 
       <nav class="main-nav" aria-label="Main navigation">
-        <a href="index.html" class="active">Home</a>
-        <a href="products.html">Shop</a>
+        <a href="index.html">Home</a>
+        <a href="products.html" class="active">Shop</a>
         <a href="orders.html">Orders</a>
         <a href="account.html">My Account</a>
       </nav>
@@ -34,153 +34,254 @@
   </header>
 
   <main>
-    <section class="hero">
-      <div class="container hero-content">
-        <div class="hero-copy">
-          <span class="eyebrow">WELCOME TO PROBE SHOP</span>
-          <h1>Find what you need. <span>Shop with ease.</span></h1>
-          <p>
-            Explore a simple online shopping experience, discover everyday
-            essentials and find something you'll love.
-          </p>
-          <a href="products.html" class="button button-primary">Explore products</a>
-        </div>
 
-        <div class="hero-visual" aria-hidden="true">
-          <div class="visual-circle"></div>
-          <div class="shopping-card">
-            <span class="shopping-icon">🛍️</span>
-            <span class="shopping-caption">Your next great find</span>
-            <span class="shopping-subcaption">Just a few clicks away</span>
-          </div>
-          <div class="floating-tag">Discover more</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="benefits">
-      <div class="container benefit-grid">
-        <div class="benefit">
-          <span class="benefit-icon">📦</span>
-          <div>
-            <h3>Easy shopping</h3>
-            <p>Browse products in one place.</p>
-          </div>
-        </div>
-        <div class="benefit">
-          <span class="benefit-icon">🛒</span>
-          <div>
-            <h3>Simple checkout</h3>
-            <p>A straightforward shopping journey.</p>
-          </div>
-        </div>
-        <div class="benefit">
-          <span class="benefit-icon">👤</span>
-          <div>
-            <h3>Your account</h3>
-            <p>Keep track of your orders.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="categories section-space">
+    <section class="catalogue-hero">
       <div class="container">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">EXPLORE THE STORE</span>
-            <h2>Browse categories</h2>
-            <p>Start with a category and discover what's available.</p>
-          </div>
-          <a href="products.html" class="text-link">View all products →</a>
-        </div>
-
-        <div class="category-grid">
-          <a href="products.html" class="category-card">
-            <span class="category-icon">💻</span>
-            <h3>Electronics</h3>
-            <p>Devices and accessories</p>
-          </a>
-          <a href="products.html" class="category-card">
-            <span class="category-icon">🎒</span>
-            <h3>Accessories</h3>
-            <p>Everyday essentials</p>
-          </a>
-          <a href="products.html" class="category-card">
-            <span class="category-icon">🏠</span>
-            <h3>Home & Living</h3>
-            <p>Items for your space</p>
-          </a>
-          <a href="products.html" class="category-card">
-            <span class="category-icon">👕</span>
-            <h3>Fashion</h3>
-            <p>Style and comfort</p>
-          </a>
-        </div>
+        <p class="catalogue-eyebrow">THE PROBE SHOP COLLECTION</p>
+        <h1>Explore our products</h1>
+        <p>
+          Discover everyday essentials, useful technology and
+          accessories selected to make shopping simple.
+        </p>
       </div>
     </section>
 
-    <section class="featured section-space">
+    <section class="catalogue-section">
       <div class="container">
-        <div class="section-heading">
+
+        <div class="catalogue-heading">
           <div>
-            <span class="eyebrow">A FEW IDEAS TO GET STARTED</span>
-            <h2>Featured products</h2>
-            <p>Take a look at a few items from our store.</p>
+            <h2>Our collection</h2>
+            <p>Browse the collection and find something you need.</p>
           </div>
-          <a href="products.html" class="text-link">Shop all products →</a>
+          <span class="catalogue-total">6 products</span>
         </div>
 
-        <div class="product-grid">
-          <article class="product-card">
-            <div class="product-image product-image-one">
-              <span>🎧</span>
+        <div class="catalogue-filters" aria-label="Filter products">
+          <button type="button" class="filter-button active"
+            data-filter="all" aria-pressed="true">All products</button>
+
+          <button type="button" class="filter-button"
+            data-filter="Electronics" aria-pressed="false">Electronics</button>
+
+          <button type="button" class="filter-button"
+            data-filter="Accessories" aria-pressed="false">Accessories</button>
+
+          <button type="button" class="filter-button"
+            data-filter="Home & Living" aria-pressed="false">Home & Living</button>
+
+          <button type="button" class="filter-button"
+            data-filter="Fashion" aria-pressed="false">Fashion</button>
+        </div>
+
+        <p class="catalogue-message" id="catalogue-message"
+          role="status" aria-live="polite"></p>
+
+        <div class="catalogue-grid">
+
+          <!-- PRODUCT 1 -->
+          <article class="catalogue-product" data-category="Electronics">
+            <div class="catalogue-art">
+              <span class="product-label">Popular choice</span>
+              <svg viewBox="0 0 240 200" role="img"
+                aria-label="Illustration of wireless headphones">
+                <path d="M55 112V91a65 65 0 0 1 130 0v21"
+                  fill="none" stroke="#142b49" stroke-width="15"
+                  stroke-linecap="round"/>
+                <rect x="42" y="100" width="40" height="68"
+                  rx="15" fill="#2563a6"/>
+                <rect x="158" y="100" width="40" height="68"
+                  rx="15" fill="#2563a6"/>
+                <rect x="52" y="110" width="20" height="48"
+                  rx="9" fill="#8eb4dc"/>
+                <rect x="168" y="110" width="20" height="48"
+                  rx="9" fill="#8eb4dc"/>
+                <path d="M82 142c7 13 18 19 38 19s31-6 38-19"
+                  fill="none" stroke="#142b49" stroke-width="5"
+                  stroke-linecap="round" opacity=".25"/>
+              </svg>
             </div>
-            <div class="product-info">
+            <div class="catalogue-product-info">
               <span class="product-category">Electronics</span>
               <h3>Wireless Headphones</h3>
-              <p class="product-price">₦35,000</p>
-              <a href="products.html" class="product-link">View product →</a>
+              <p>Enjoy your favourite music with comfortable wireless audio.</p>
+              <div class="product-bottom">
+                <strong>₦35,000</strong>
+                <button type="button" class="catalogue-add-button"
+                  data-product-id="P001">Add to cart</button>
+              </div>
             </div>
           </article>
 
-          <article class="product-card">
-            <div class="product-image product-image-two">
-              <span>⌚</span>
+          <!-- PRODUCT 2 -->
+          <article class="catalogue-product" data-category="Accessories">
+            <div class="catalogue-art art-watch">
+              <span class="product-label">Everyday tech</span>
+              <svg viewBox="0 0 240 200" role="img"
+                aria-label="Illustration of a smart watch">
+                <path d="M95 15h50l12 45H83z"
+                  fill="#9aabc0"/>
+                <path d="M83 140h74l-12 45H95z"
+                  fill="#9aabc0"/>
+                <rect x="65" y="48" width="110" height="108"
+                  rx="27" fill="#142b49"/>
+                <rect x="75" y="58" width="90" height="88"
+                  rx="19" fill="#2563a6"/>
+                <rect x="85" y="68" width="70" height="68"
+                  rx="14" fill="#eaf2fa"/>
+                <circle cx="120" cy="102" r="20"
+                  fill="none" stroke="#2563a6" stroke-width="5"/>
+                <path d="M120 86v17l12 8"
+                  fill="none" stroke="#142b49" stroke-width="4"
+                  stroke-linecap="round"/>
+              </svg>
             </div>
-            <div class="product-info">
+            <div class="catalogue-product-info">
               <span class="product-category">Accessories</span>
               <h3>Smart Watch</h3>
-              <p class="product-price">₦48,000</p>
-              <a href="products.html" class="product-link">View product →</a>
+              <p>Keep track of your day with a practical wearable companion.</p>
+              <div class="product-bottom">
+                <strong>₦48,000</strong>
+                <button type="button" class="catalogue-add-button"
+                  data-product-id="P002">Add to cart</button>
+              </div>
             </div>
           </article>
 
-          <article class="product-card">
-            <div class="product-image product-image-three">
-              <span>🎒</span>
+          <!-- PRODUCT 3 -->
+          <article class="catalogue-product" data-category="Accessories">
+            <div class="catalogue-art art-backpack">
+              <span class="product-label">Daily essential</span>
+              <svg viewBox="0 0 240 200" role="img"
+                aria-label="Illustration of an everyday backpack">
+                <path d="M85 55c0-23 14-36 35-36s35 13 35 36"
+                  fill="none" stroke="#142b49" stroke-width="10"
+                  stroke-linecap="round"/>
+                <rect x="53" y="48" width="134" height="135"
+                  rx="30" fill="#2563a6"/>
+                <path d="M75 105c0-13 10-23 23-23h44c13 0 23 10 23 23v54H75z"
+                  fill="#8eb4dc"/>
+                <path d="M91 112v36m58-36v36"
+                  stroke="#142b49" stroke-width="4"
+                  stroke-linecap="round"/>
+                <path d="M106 48v-8a14 14 0 0 1 28 0v8"
+                  fill="none" stroke="#142b49" stroke-width="5"/>
+              </svg>
             </div>
-            <div class="product-info">
+            <div class="catalogue-product-info">
               <span class="product-category">Accessories</span>
               <h3>Everyday Backpack</h3>
-              <p class="product-price">₦22,500</p>
-              <a href="products.html" class="product-link">View product →</a>
+              <p>A versatile backpack for work, study and everyday travel.</p>
+              <div class="product-bottom">
+                <strong>₦22,500</strong>
+                <button type="button" class="catalogue-add-button"
+                  data-product-id="P003">Add to cart</button>
+              </div>
             </div>
           </article>
+
+          <!-- PRODUCT 4 -->
+          <article class="catalogue-product" data-category="Home & Living">
+            <div class="catalogue-art art-lamp">
+              <span class="product-label">Home essential</span>
+              <svg viewBox="0 0 240 200" role="img"
+                aria-label="Illustration of a desk lamp">
+                <path d="M90 55l-30 75h75l-25-75z"
+                  fill="#8eb4dc"/>
+                <path d="M103 55l32 77"
+                  stroke="#142b49" stroke-width="9"
+                  stroke-linecap="round"/>
+                <path d="M135 132l-28 28"
+                  stroke="#142b49" stroke-width="9"
+                  stroke-linecap="round"/>
+                <path d="M78 162h100"
+                  stroke="#142b49" stroke-width="10"
+                  stroke-linecap="round"/>
+                <path d="M88 55h45l-14-34H102z"
+                  fill="#2563a6"/>
+                <path d="M113 20l-7 16"
+                  stroke="#e9b95d" stroke-width="5"
+                  stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="catalogue-product-info">
+              <span class="product-category">Home & Living</span>
+              <h3>Desk Lamp</h3>
+              <p>Add practical lighting to your workspace or reading corner.</p>
+              <div class="product-bottom">
+                <strong>₦18,000</strong>
+                <button type="button" class="catalogue-add-button"
+                  data-product-id="P004">Add to cart</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- PRODUCT 5 -->
+          <article class="catalogue-product" data-category="Fashion">
+            <div class="catalogue-art art-shirt">
+              <span class="product-label">Casual style</span>
+              <svg viewBox="0 0 240 200" role="img"
+                aria-label="Illustration of a classic T-shirt">
+                <path d="M83 42l-40 23 17 39 20-10v77h80V94l20 10 17-39-40-23-17 17h-40z"
+                  fill="#2563a6"/>
+                <path d="M95 43c0 15 10 24 25 24s25-9 25-24"
+                  fill="none" stroke="#d5e4f3" stroke-width="6"/>
+                <path d="M80 95l-20 9m100-9 20 9"
+                  stroke="#142b49" stroke-width="4"
+                  stroke-linecap="round" opacity=".35"/>
+              </svg>
+            </div>
+            <div class="catalogue-product-info">
+              <span class="product-category">Fashion</span>
+              <h3>Classic T-Shirt</h3>
+              <p>A simple, comfortable everyday wardrobe essential.</p>
+              <div class="product-bottom">
+                <strong>₦12,000</strong>
+                <button type="button" class="catalogue-add-button"
+                  data-product-id="P005">Add to cart</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- PRODUCT 6 -->
+          <article class="catalogue-product" data-category="Electronics">
+            <div class="catalogue-art art-speaker">
+              <span class="product-label">Audio gear</span>
+              <svg viewBox="0 0 240 200" role="img"
+                aria-label="Illustration of a portable speaker">
+                <rect x="55" y="35" width="130" height="130"
+                  rx="28" fill="#142b49"/>
+                <rect x="65" y="45" width="110" height="110"
+                  rx="22" fill="#2563a6"/>
+                <circle cx="120" cy="100" r="38"
+                  fill="#dce9f5"/>
+                <circle cx="120" cy="100" r="27"
+                  fill="#8eb4dc"/>
+                <circle cx="120" cy="100" r="13"
+                  fill="#2563a6"/>
+                <circle cx="86" cy="59" r="3" fill="#fff"/>
+                <circle cx="97" cy="59" r="3" fill="#fff"/>
+                <path d="M105 176h30"
+                  stroke="#142b49" stroke-width="5"
+                  stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="catalogue-product-info">
+              <span class="product-category">Electronics</span>
+              <h3>Portable Speaker</h3>
+              <p>Bring your music along with a compact portable speaker.</p>
+              <div class="product-bottom">
+                <strong>₦27,500</strong>
+                <button type="button" class="catalogue-add-button"
+                  data-product-id="P006">Add to cart</button>
+              </div>
+            </div>
+          </article>
+
         </div>
       </div>
     </section>
 
-    <section class="shop-cta">
-      <div class="container cta-content">
-        <div>
-          <span class="eyebrow">READY TO EXPLORE?</span>
-          <h2>Your next find is waiting.</h2>
-          <p>Browse the store and explore the shopping experience.</p>
-        </div>
-        <a href="products.html" class="button button-light">Start shopping</a>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
@@ -189,7 +290,10 @@
         <span class="brand-mark">P</span>
         <span>Probe<span class="brand-light">Shop</span></span>
       </a>
-      <p>A fictional e-commerce application developed for cybersecurity education and practical security assessment.</p>
+      <p>
+        A fictional e-commerce application developed for
+        cybersecurity education and practical security assessment.
+      </p>
       <span class="copyright">© 2026 Probe Shop. Educational project.</span>
     </div>
   </footer>
@@ -197,4 +301,3 @@
   <script src="js/main.js"></script>
 </body>
 </html>
-
