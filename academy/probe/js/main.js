@@ -46,33 +46,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   // =====================================
-  // SHARED CART FUNCTIONS
+  // SHARED STORAGE FUNCTIONS
   // =====================================
 
-  function getCart() {
+  function getStoredData(key, fallback = []) {
     try {
-      const storedCart = JSON.parse(
-        localStorage.getItem("probeShopCart")
-      );
-
-      if (!Array.isArray(storedCart)) return [];
-
-      return storedCart
-        .filter(item => {
-          return item &&
-            products[item.id] &&
-            Number.isFinite(Number(item.quantity)) &&
-            Number(item.quantity) > 0;
-        })
-        .map(item => ({
-          id: item.id,
-          quantity: Math.floor(Number(item.quantity))
-        }))
-        .filter(item => item.quantity > 0);
-
+      const data = JSON.parse(localStorage.getItem(key));
+      return data === null ? fallback : data;
     } catch (error) {
-      return [];
+      return fallback;
     }
+  }
+
+
+  function getCart() {
+    const storedCart = getStoredData("probeShopCart");
+
+    if (!Array.isArray(storedCart)) return [];
+
+    return storedCart
+      .filter(item => {
+        return item &&
+          products[item.id] &&
+          Number.isFinite(Number(item.quantity)) &&
+          Number(item.quantity) > 0;
+      })
+      .map(item => ({
+        id: item.id,
+        quantity: Math.floor(Number(item.quantity))
+      }))
+      .filter(item => item.quantity > 0);
   }
 
 
@@ -94,13 +97,26 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
+  function formatDate(dateValue) {
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) {
+      return "Date unavailable";
+    }
+
+    return date.toLocaleDateString("en-NG", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+
   function calculateSubtotal(cart) {
     return cart.reduce((total, item) => {
       const product = products[item.id];
 
-      return total + (
-        product.price * item.quantity
-      );
+      return total + product.price * item.quantity;
     }, 0);
   }
 
@@ -143,7 +159,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const message = document.getElementById("catalogue-message");
 
       if (message) {
-        message.textContent = "Unable to update your cart. Please try again.";
+        message.textContent =
+          "Unable to update your cart. Please try again.";
       }
 
       return;
@@ -151,10 +168,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     updateCartCount();
 
-    const catalogueMessage = document.getElementById("catalogue-message");
+    const message = document.getElementById("catalogue-message");
 
-    if (catalogueMessage) {
-      catalogueMessage.textContent =
+    if (message) {
+      message.textContent =
         `${product.name} has been added to your cart.`;
     }
   }
@@ -202,9 +219,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // =====================================
 
   function renderCart() {
-    const cartItemsContainer = document.getElementById("cart-items");
+    const container = document.getElementById("cart-items");
 
-    if (!cartItemsContainer) return;
+    if (!container) return;
 
     const emptyCart = document.getElementById("empty-cart");
     const itemCount = document.getElementById("cart-item-count");
@@ -213,28 +230,42 @@ document.addEventListener("DOMContentLoaded", () => {
     const checkoutButton = document.getElementById("checkout-button");
 
     const cart = getCart();
+
     const totalQuantity = cart.reduce((total, item) => {
       return total + item.quantity;
     }, 0);
 
     const subtotal = calculateSubtotal(cart);
 
-    cartItemsContainer.innerHTML = "";
+    container.innerHTML = "";
 
-    itemCount.textContent =
-      `${totalQuantity} ${totalQuantity === 1 ? "item" : "items"}`;
+    if (itemCount) {
+      itemCount.textContent =
+        `${totalQuantity} ${totalQuantity === 1 ? "item" : "items"}`;
+    }
 
-    subtotalElement.textContent = formatPrice(subtotal);
-    totalElement.textContent = formatPrice(subtotal);
+    if (subtotalElement) {
+      subtotalElement.textContent = formatPrice(subtotal);
+    }
 
-    emptyCart.hidden = cart.length > 0;
-    cartItemsContainer.hidden = cart.length === 0;
+    if (totalElement) {
+      totalElement.textContent = formatPrice(subtotal);
+    }
 
-    checkoutButton.classList.toggle("disabled", cart.length === 0);
-    checkoutButton.setAttribute(
-      "aria-disabled",
-      cart.length === 0 ? "true" : "false"
-    );
+    if (emptyCart) {
+      emptyCart.hidden = cart.length > 0;
+    }
+
+    container.hidden = cart.length === 0;
+
+    if (checkoutButton) {
+      checkoutButton.classList.toggle("disabled", cart.length === 0);
+
+      checkoutButton.setAttribute(
+        "aria-disabled",
+        cart.length === 0 ? "true" : "false"
+      );
+    }
 
     cart.forEach(item => {
       const product = products[item.id];
@@ -251,6 +282,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="cart-item-details">
           <h3>${product.name}</h3>
           <p class="cart-item-category">${product.category}</p>
+
           <span class="cart-item-price">
             ${formatPrice(product.price)}
           </span>
@@ -288,14 +320,14 @@ document.addEventListener("DOMContentLoaded", () => {
         </strong>
       `;
 
-      cartItemsContainer.appendChild(cartItem);
+      container.appendChild(cartItem);
     });
 
     updateCartCount();
   }
 
 
-  // Handle cart quantity changes and product removal.
+  // Handle cart quantity changes and removal.
 
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-action]");
@@ -306,6 +338,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const productId = button.dataset.id;
 
     if (!productId) return;
+
+    if (!["increase", "decrease", "remove"].includes(action)) {
+      return;
+    }
 
     const cart = getCart();
     const item = cart.find(entry => entry.id === productId);
@@ -326,14 +362,14 @@ document.addEventListener("DOMContentLoaded", () => {
       updatedCart = cart.filter(entry => entry.id !== productId);
     }
 
-    saveCart(updatedCart);
+    if (!saveCart(updatedCart)) return;
 
     renderCart();
     renderCheckout();
   });
 
 
-  // Do not allow checkout with an empty cart.
+  // Prevent checkout when the cart is empty.
 
   const cartCheckoutButton = document.getElementById("checkout-button");
 
@@ -367,13 +403,13 @@ document.addEventListener("DOMContentLoaded", () => {
     summaryContainer.innerHTML = "";
 
     if (cart.length === 0) {
-      checkoutContent.hidden = true;
-      checkoutEmpty.hidden = false;
+      if (checkoutContent) checkoutContent.hidden = true;
+      if (checkoutEmpty) checkoutEmpty.hidden = false;
       return;
     }
 
-    checkoutContent.hidden = false;
-    checkoutEmpty.hidden = true;
+    if (checkoutContent) checkoutContent.hidden = false;
+    if (checkoutEmpty) checkoutEmpty.hidden = true;
 
     cart.forEach(item => {
       const product = products[item.id];
@@ -406,8 +442,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const subtotal = calculateSubtotal(cart);
 
-    subtotalElement.textContent = formatPrice(subtotal);
-    totalElement.textContent = formatPrice(subtotal);
+    if (subtotalElement) {
+      subtotalElement.textContent = formatPrice(subtotal);
+    }
+
+    if (totalElement) {
+      totalElement.textContent = formatPrice(subtotal);
+    }
   }
 
 
@@ -423,7 +464,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const cart = getCart();
 
       if (cart.length === 0) {
-        message.textContent = "Your cart is empty. Add products before checking out.";
+        if (message) {
+          message.textContent =
+            "Your cart is empty. Add products before checking out.";
+        }
+
         renderCheckout();
         return;
       }
@@ -436,7 +481,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const state = checkoutForm.elements.state.value.trim();
 
       if (!fullName || !email || !phone || !address || !city || !state) {
-        message.textContent = "Please complete all delivery information.";
+        if (message) {
+          message.textContent =
+            "Please complete all delivery information.";
+        }
+
         return;
       }
 
@@ -445,7 +494,10 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       if (!paymentOption) {
-        message.textContent = "Please select a payment method.";
+        if (message) {
+          message.textContent = "Please select a payment method.";
+        }
+
         return;
       }
 
@@ -484,9 +536,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       try {
-        const savedOrders = JSON.parse(
-          localStorage.getItem("probeShopOrders")
-        );
+        const savedOrders = getStoredData("probeShopOrders");
 
         const orders = Array.isArray(savedOrders) ? savedOrders : [];
 
@@ -500,29 +550,153 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("probeShopCart", JSON.stringify([]));
 
       } catch (error) {
-        message.textContent =
-          "Your order could not be saved. Please try again.";
+        if (message) {
+          message.textContent =
+            "Your order could not be saved. Please try again.";
+        }
 
         return;
       }
 
-      // Show the order confirmation.
-
-      document.getElementById("checkout-content").hidden = true;
-
+      const checkoutContent = document.getElementById("checkout-content");
       const successPanel = document.getElementById("checkout-success");
-      successPanel.hidden = false;
-
-      document.getElementById(
+      const orderReference = document.getElementById(
         "checkout-order-reference"
-      ).textContent = order.id;
+      );
+
+      if (checkoutContent) checkoutContent.hidden = true;
+
+      if (successPanel) successPanel.hidden = false;
+
+      if (orderReference) {
+        orderReference.textContent = order.id;
+      }
 
       updateCartCount();
 
-      successPanel.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
+      if (successPanel) {
+        successPanel.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      }
+    });
+  }
+
+
+  // =====================================
+  // ORDERS PAGE
+  // =====================================
+
+  function renderOrders() {
+    const ordersContainer = document.getElementById("orders-list");
+
+    if (!ordersContainer) return;
+
+    const emptyMessage = document.getElementById("orders-empty");
+    const ordersCount = document.getElementById("orders-count");
+
+    const storedOrders = getStoredData("probeShopOrders");
+    const orders = Array.isArray(storedOrders) ? storedOrders : [];
+
+    ordersContainer.innerHTML = "";
+
+    if (ordersCount) {
+      ordersCount.textContent = orders.length;
+    }
+
+    if (orders.length === 0) {
+      if (emptyMessage) emptyMessage.hidden = false;
+
+      ordersContainer.hidden = true;
+      return;
+    }
+
+    if (emptyMessage) emptyMessage.hidden = true;
+
+    ordersContainer.hidden = false;
+
+    orders.forEach(order => {
+      const card = document.createElement("article");
+      card.className = "order-card";
+
+      const heading = document.createElement("div");
+      heading.className = "order-information";
+
+      const orderDetails = document.createElement("div");
+
+      const orderTitle = document.createElement("h3");
+      orderTitle.textContent = "Order " + (order.id || "Reference unavailable");
+
+      const orderDate = document.createElement("p");
+      orderDate.textContent = formatDate(order.placedAt);
+
+      orderDetails.appendChild(orderTitle);
+      orderDetails.appendChild(orderDate);
+
+      const status = document.createElement("span");
+      status.className = "order-status";
+      status.textContent = order.status || "Pending";
+
+      heading.appendChild(orderDetails);
+      heading.appendChild(status);
+
+      const summary = document.createElement("div");
+      summary.className = "order-card-details";
+
+      const itemCount = Array.isArray(order.items)
+        ? order.items.reduce((total, item) => {
+            return total + (Number(item.quantity) || 0);
+          }, 0)
+        : 0;
+
+      const itemSummary = document.createElement("p");
+      itemSummary.textContent =
+        `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
+
+      const total = document.createElement("strong");
+      total.textContent = formatPrice(order.total || 0);
+
+      summary.appendChild(itemSummary);
+      summary.appendChild(total);
+
+      const details = document.createElement("details");
+      details.className = "order-item-details";
+
+      const detailsSummary = document.createElement("summary");
+      detailsSummary.textContent = "View order details";
+
+      details.appendChild(detailsSummary);
+
+      const itemList = document.createElement("div");
+
+      if (Array.isArray(order.items)) {
+        order.items.forEach(item => {
+          const itemRow = document.createElement("p");
+
+          const itemName = item.name || item.id || "Product";
+          const quantity = Number(item.quantity) || 0;
+          const price = Number(item.price) || 0;
+
+          itemRow.textContent =
+            `${itemName} × ${quantity} — ${formatPrice(price * quantity)}`;
+
+          itemList.appendChild(itemRow);
+        });
+      }
+
+      const payment = document.createElement("p");
+      payment.textContent =
+        "Payment: " + (order.paymentStatus || "Not specified");
+
+      itemList.appendChild(payment);
+      details.appendChild(itemList);
+
+      card.appendChild(heading);
+      card.appendChild(summary);
+      card.appendChild(details);
+
+      ordersContainer.appendChild(card);
     });
   }
 
@@ -534,5 +708,6 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCartCount();
   renderCart();
   renderCheckout();
+  renderOrders();
 
 });
