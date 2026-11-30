@@ -92,8 +92,16 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
+  function getOrders() {
+    const storedOrders = getStoredData("probeShopOrders");
+    return Array.isArray(storedOrders) ? storedOrders : [];
+  }
+
+
   function formatPrice(amount) {
-    return "₦" + Number(amount).toLocaleString("en-NG");
+    const value = Number(amount);
+    return "₦" + (Number.isFinite(value) ? value : 0)
+      .toLocaleString("en-NG");
   }
 
 
@@ -366,6 +374,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderCart();
     renderCheckout();
+    renderAccount();
   });
 
 
@@ -536,9 +545,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       try {
-        const savedOrders = getStoredData("probeShopOrders");
-
-        const orders = Array.isArray(savedOrders) ? savedOrders : [];
+        const orders = getOrders();
 
         orders.unshift(order);
 
@@ -573,6 +580,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       updateCartCount();
+      renderAccount();
 
       if (successPanel) {
         successPanel.scrollIntoView({
@@ -596,8 +604,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const emptyMessage = document.getElementById("orders-empty");
     const ordersCount = document.getElementById("orders-count");
 
-    const storedOrders = getStoredData("probeShopOrders");
-    const orders = Array.isArray(storedOrders) ? storedOrders : [];
+    const orders = getOrders();
 
     ordersContainer.innerHTML = "";
 
@@ -620,83 +627,318 @@ document.addEventListener("DOMContentLoaded", () => {
       const card = document.createElement("article");
       card.className = "order-card";
 
-      const heading = document.createElement("div");
-      heading.className = "order-information";
+      const header = document.createElement("div");
+      header.className = "order-card-header";
 
-      const orderDetails = document.createElement("div");
+      const referenceGroup = document.createElement("div");
 
-      const orderTitle = document.createElement("h3");
-      orderTitle.textContent = "Order " + (order.id || "Reference unavailable");
+      const referenceLabel = document.createElement("p");
+      referenceLabel.className = "order-reference-label";
+      referenceLabel.textContent = "Order reference";
 
-      const orderDate = document.createElement("p");
-      orderDate.textContent = formatDate(order.placedAt);
+      const reference = document.createElement("strong");
+      reference.className = "order-reference-value";
+      reference.textContent = order.id || "Reference unavailable";
 
-      orderDetails.appendChild(orderTitle);
-      orderDetails.appendChild(orderDate);
+      referenceGroup.appendChild(referenceLabel);
+      referenceGroup.appendChild(reference);
 
       const status = document.createElement("span");
       status.className = "order-status";
       status.textContent = order.status || "Pending";
 
-      heading.appendChild(orderDetails);
-      heading.appendChild(status);
+      header.appendChild(referenceGroup);
+      header.appendChild(status);
 
-      const summary = document.createElement("div");
-      summary.className = "order-card-details";
+      const information = document.createElement("div");
+      information.className = "order-information";
 
-      const itemCount = Array.isArray(order.items)
+      const orderDate = document.createElement("div");
+      orderDate.className = "order-information-item";
+
+      const dateLabel = document.createElement("span");
+      dateLabel.textContent = "Order date";
+
+      const dateValue = document.createElement("strong");
+      dateValue.textContent = formatDate(order.placedAt);
+
+      orderDate.appendChild(dateLabel);
+      orderDate.appendChild(dateValue);
+
+      const orderTotal = document.createElement("div");
+      orderTotal.className = "order-information-item";
+
+      const totalLabel = document.createElement("span");
+      totalLabel.textContent = "Order total";
+
+      const totalValue = document.createElement("strong");
+      totalValue.textContent = formatPrice(order.total);
+
+      orderTotal.appendChild(totalLabel);
+      orderTotal.appendChild(totalValue);
+
+      const orderQuantity = document.createElement("div");
+      orderQuantity.className = "order-information-item";
+
+      const quantityLabel = document.createElement("span");
+      quantityLabel.textContent = "Items";
+
+      const quantityValue = document.createElement("strong");
+
+      const quantity = Array.isArray(order.items)
         ? order.items.reduce((total, item) => {
             return total + (Number(item.quantity) || 0);
           }, 0)
         : 0;
 
-      const itemSummary = document.createElement("p");
-      itemSummary.textContent =
-        `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
+      quantityValue.textContent = quantity;
 
-      const total = document.createElement("strong");
-      total.textContent = formatPrice(order.total || 0);
+      orderQuantity.appendChild(quantityLabel);
+      orderQuantity.appendChild(quantityValue);
 
-      summary.appendChild(itemSummary);
-      summary.appendChild(total);
+      information.appendChild(orderDate);
+      information.appendChild(orderTotal);
+      information.appendChild(orderQuantity);
 
       const details = document.createElement("details");
-      details.className = "order-item-details";
+      details.className = "order-card-details";
 
-      const detailsSummary = document.createElement("summary");
-      detailsSummary.textContent = "View order details";
+      const summary = document.createElement("summary");
+      summary.textContent = "View order details";
 
-      details.appendChild(detailsSummary);
+      details.appendChild(summary);
 
       const itemList = document.createElement("div");
+      itemList.className = "order-products-list";
 
       if (Array.isArray(order.items)) {
         order.items.forEach(item => {
-          const itemRow = document.createElement("p");
+          const row = document.createElement("div");
+          row.className = "order-product-row";
 
-          const itemName = item.name || item.id || "Product";
-          const quantity = Number(item.quantity) || 0;
-          const price = Number(item.price) || 0;
+          const name = document.createElement("div");
+          name.className = "order-product-name";
 
-          itemRow.textContent =
-            `${itemName} × ${quantity} — ${formatPrice(price * quantity)}`;
+          const productName = document.createElement("span");
+          productName.textContent = item.name || item.id || "Product";
 
-          itemList.appendChild(itemRow);
+          const productQuantity = document.createElement("small");
+          productQuantity.textContent =
+            `Quantity: ${Number(item.quantity) || 0}`;
+
+          name.appendChild(productName);
+          name.appendChild(productQuantity);
+
+          const price = document.createElement("strong");
+          price.className = "order-product-price";
+          price.textContent = formatPrice(
+            (Number(item.price) || 0) *
+            (Number(item.quantity) || 0)
+          );
+
+          row.appendChild(name);
+          row.appendChild(price);
+
+          itemList.appendChild(row);
         });
       }
 
-      const payment = document.createElement("p");
-      payment.textContent =
+      const paymentInfo = document.createElement("p");
+      paymentInfo.className = "order-payment-info";
+      paymentInfo.textContent =
         "Payment: " + (order.paymentStatus || "Not specified");
 
-      itemList.appendChild(payment);
+      itemList.appendChild(paymentInfo);
       details.appendChild(itemList);
 
-      card.appendChild(heading);
-      card.appendChild(summary);
+      card.appendChild(header);
+      card.appendChild(information);
       card.appendChild(details);
 
       ordersContainer.appendChild(card);
+    });
+  }
+
+
+  // =====================================
+  // MY ACCOUNT DASHBOARD
+  // =====================================
+
+  function renderAccount() {
+    const accountPage = document.getElementById("account-recent-orders");
+
+    if (!accountPage) return;
+
+    const orders = getOrders();
+    const cart = getCart();
+
+    const greeting = document.getElementById("account-greeting");
+    const description = document.getElementById("account-description");
+
+    const orderCount = document.getElementById("account-order-count");
+    const cartCount = document.getElementById("account-cart-count");
+    const totalSpent = document.getElementById("account-total-spent");
+
+    const nameElement = document.getElementById("account-name");
+    const emailElement = document.getElementById("account-email");
+    const phoneElement = document.getElementById("account-phone");
+    const addressElement = document.getElementById("account-address");
+
+    const profileNote = document.getElementById("account-profile-note");
+    const emptyOrders = document.getElementById("account-orders-empty");
+
+    const totalCartItems = cart.reduce((total, item) => {
+      return total + item.quantity;
+    }, 0);
+
+    const totalOrderValue = orders.reduce((total, order) => {
+      const amount = Number(order.total);
+      return total + (Number.isFinite(amount) ? amount : 0);
+    }, 0);
+
+    if (orderCount) orderCount.textContent = orders.length;
+
+    if (cartCount) cartCount.textContent = totalCartItems;
+
+    if (totalSpent) {
+      totalSpent.textContent = formatPrice(totalOrderValue);
+    }
+
+    const latestOrder = orders[0];
+    const customer = latestOrder && latestOrder.customer
+      ? latestOrder.customer
+      : null;
+
+    if (customer) {
+      const firstName = String(customer.fullName || "")
+        .trim()
+        .split(/\s+/)[0];
+
+      if (greeting) {
+        greeting.textContent = firstName
+          ? `Welcome back, ${firstName}`
+          : "Welcome to Probe Shop";
+      }
+
+      if (description) {
+        description.textContent =
+          "Here is an overview of your shopping activity.";
+      }
+
+      if (nameElement) {
+        nameElement.textContent = customer.fullName || "Not available";
+      }
+
+      if (emailElement) {
+        emailElement.textContent = customer.email || "Not available";
+      }
+
+      if (phoneElement) {
+        phoneElement.textContent = customer.phone || "Not available";
+      }
+
+      const addressParts = [
+        customer.address,
+        customer.city,
+        customer.state
+      ].filter(Boolean);
+
+      if (addressElement) {
+        addressElement.textContent = addressParts.length
+          ? addressParts.join(", ")
+          : "Not available";
+      }
+
+      if (profileNote) {
+        profileNote.textContent =
+          "Customer information is displayed using your most recent demonstration order.";
+      }
+
+    } else {
+      if (greeting) {
+        greeting.textContent = "Welcome to Probe Shop";
+      }
+
+      if (description) {
+        description.textContent =
+          "Place your first order to see your shopping activity here.";
+      }
+
+      if (nameElement) nameElement.textContent = "Not available";
+      if (emailElement) emailElement.textContent = "Not available";
+      if (phoneElement) phoneElement.textContent = "Not available";
+      if (addressElement) addressElement.textContent = "Not available";
+
+      if (profileNote) {
+        profileNote.textContent =
+          "Your customer details will appear here after you place a demonstration order.";
+      }
+    }
+
+
+    // Display recent orders.
+
+    accountPage.innerHTML = "";
+
+    if (orders.length === 0) {
+      if (emptyOrders) emptyOrders.hidden = false;
+      return;
+    }
+
+    if (emptyOrders) emptyOrders.hidden = true;
+
+    orders.slice(0, 3).forEach(order => {
+      const card = document.createElement("article");
+      card.className = "account-recent-order";
+
+      const top = document.createElement("div");
+      top.className = "account-recent-order-top";
+
+      const referenceGroup = document.createElement("div");
+
+      const reference = document.createElement("p");
+      reference.className = "account-recent-order-reference";
+      reference.textContent = order.id || "Order reference unavailable";
+
+      const date = document.createElement("p");
+      date.className = "account-recent-order-date";
+      date.textContent = formatDate(order.placedAt);
+
+      referenceGroup.appendChild(reference);
+      referenceGroup.appendChild(date);
+
+      const total = document.createElement("strong");
+      total.className = "account-recent-order-total";
+      total.textContent = formatPrice(order.total);
+
+      top.appendChild(referenceGroup);
+      top.appendChild(total);
+
+      const bottom = document.createElement("div");
+      bottom.className = "account-recent-order-bottom";
+
+      const itemCount = Array.isArray(order.items)
+        ? order.items.reduce((sum, item) => {
+            return sum + (Number(item.quantity) || 0);
+          }, 0)
+        : 0;
+
+      const itemText = document.createElement("span");
+      itemText.className = "account-recent-order-items";
+      itemText.textContent =
+        `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
+
+      const status = document.createElement("span");
+      status.className = "account-recent-order-status";
+      status.textContent = order.status || "Pending";
+
+      bottom.appendChild(itemText);
+      bottom.appendChild(status);
+
+      card.appendChild(top);
+      card.appendChild(bottom);
+
+      accountPage.appendChild(card);
     });
   }
 
@@ -709,5 +951,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCart();
   renderCheckout();
   renderOrders();
+  renderAccount();
 
 });
