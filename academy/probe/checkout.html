@@ -1,1 +1,262 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Complete your Probe Shop order in this fictional shopping environment.">
+  <title>Checkout | Probe Shop</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">P</span>
+        <span>Probe<span class="brand-light">Shop</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="products.html">Shop</a>
+        <a href="orders.html">Orders</a>
+        <a href="account.html">My Account</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="cart-link" href="cart.html">
+          Cart <span class="cart-count" id="cart-count">0</span>
+        </a>
+        <a class="login-link" href="login.html">Sign in</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="checkout-page">
+      <div class="container">
+
+        <div class="checkout-heading">
+          <p class="checkout-eyebrow">ALMOST THERE</p>
+          <h1>Checkout</h1>
+          <p>Enter your delivery details and review your order.</p>
+        </div>
+
+        <!-- Shown when there are no products in the cart -->
+        <section class="checkout-empty" id="checkout-empty" hidden>
+          <h2>Your cart is empty</h2>
+          <p>Add some products before proceeding to checkout.</p>
+          <a href="products.html" class="checkout-primary-button">
+            Explore Products
+          </a>
+        </section>
+
+        <!-- Main checkout content -->
+        <div class="checkout-content" id="checkout-content">
+          <div class="checkout-layout">
+
+            <section class="checkout-form-panel">
+              <h2>Delivery Information</h2>
+              <p class="checkout-section-description">
+                Tell us where your order should be delivered.
+              </p>
+
+              <form id="checkout-form">
+
+                <div class="checkout-fields">
+
+                  <div class="checkout-field full-width">
+                    <label for="customer-name">Full Name</label>
+                    <input
+                      type="text"
+                      id="customer-name"
+                      name="fullName"
+                      placeholder="Enter your full name"
+                      autocomplete="name"
+                      required
+                    >
+                  </div>
+
+                  <div class="checkout-field">
+                    <label for="customer-email">Email Address</label>
+                    <input
+                      type="email"
+                      id="customer-email"
+                      name="email"
+                      placeholder="you@example.com"
+                      autocomplete="email"
+                      required
+                    >
+                  </div>
+
+                  <div class="checkout-field">
+                    <label for="customer-phone">Phone Number</label>
+                    <input
+                      type="tel"
+                      id="customer-phone"
+                      name="phone"
+                      placeholder="Enter your phone number"
+                      autocomplete="tel"
+                      required
+                    >
+                  </div>
+
+                  <div class="checkout-field full-width">
+                    <label for="delivery-address">Delivery Address</label>
+                    <input
+                      type="text"
+                      id="delivery-address"
+                      name="address"
+                      placeholder="Street address and house number"
+                      autocomplete="street-address"
+                      required
+                    >
+                  </div>
+
+                  <div class="checkout-field">
+                    <label for="delivery-city">City</label>
+                    <input
+                      type="text"
+                      id="delivery-city"
+                      name="city"
+                      placeholder="Enter your city"
+                      autocomplete="address-level2"
+                      required
+                    >
+                  </div>
+
+                  <div class="checkout-field">
+                    <label for="delivery-state">State</label>
+                    <input
+                      type="text"
+                      id="delivery-state"
+                      name="state"
+                      placeholder="Enter your state"
+                      autocomplete="address-level1"
+                      required
+                    >
+                  </div>
+
+                </div>
+
+                <div class="checkout-payment">
+                  <h2>Payment Method</h2>
+                  <p class="checkout-section-description">
+                    Select how you would like to complete this demonstration order.
+                  </p>
+
+                  <label class="payment-option">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="cash_on_delivery"
+                      checked
+                    >
+                    <span class="payment-option-copy">
+                      <strong>Cash on Delivery</strong>
+                      <small>Payment would be made when the order is delivered.</small>
+                    </span>
+                  </label>
+
+                  <label class="payment-option">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="test_payment"
+                    >
+                    <span class="payment-option-copy">
+                      <strong>Simulated Payment</strong>
+                      <small>Test option only. No real payment will be processed.</small>
+                    </span>
+                  </label>
+                </div>
+
+                <p class="checkout-form-message" id="checkout-form-message" role="status"></p>
+
+                <button type="submit" class="checkout-submit-button">
+                  Place Order
+                </button>
+
+                <p class="checkout-disclaimer">
+                  Probe Shop is a fictional application. This checkout does not
+                  process real payments or arrange real deliveries.
+                </p>
+
+              </form>
+            </section>
+
+            <aside class="checkout-summary">
+              <h2>Order Summary</h2>
+
+              <div class="checkout-summary-items" id="checkout-summary-items">
+                <!-- Products are displayed here by JavaScript. -->
+              </div>
+
+              <div class="checkout-summary-divider"></div>
+
+              <div class="checkout-summary-line">
+                <span>Subtotal</span>
+                <strong id="checkout-subtotal">₦0</strong>
+              </div>
+
+              <div class="checkout-summary-line">
+                <span>Delivery</span>
+                <strong>₦0</strong>
+              </div>
+
+              <div class="checkout-summary-divider"></div>
+
+              <div class="checkout-summary-total">
+                <span>Total</span>
+                <strong id="checkout-total">₦0</strong>
+              </div>
+
+              <p class="checkout-summary-note">
+                Delivery charges are not included in this demonstration.
+              </p>
+
+              <a href="cart.html" class="checkout-back-link">
+                Return to Cart
+              </a>
+            </aside>
+
+          </div>
+        </div>
+
+        <!-- Displayed after a demonstration order is placed -->
+        <section class="checkout-success" id="checkout-success" hidden>
+          <div class="checkout-success-mark" aria-hidden="true">✓</div>
+          <p class="checkout-eyebrow">ORDER CONFIRMED</p>
+          <h2>Thank you for your order!</h2>
+          <p>
+            Your demonstration order has been recorded successfully.
+          </p>
+          <div class="order-reference">
+            <span>Order Reference</span>
+            <strong id="checkout-order-reference">—</strong>
+          </div>
+          <p class="checkout-success-note">
+            This is a simulated order. No real payment or delivery has been made.
+          </p>
+          <div class="checkout-success-actions">
+            <a href="orders.html" class="checkout-primary-button">View Orders</a>
+            <a href="products.html" class="checkout-secondary-button">Continue Shopping</a>
+          </div>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© 2026 Probe Shop. A fictional shopping environment.</p>
+      <p>Created for controlled cybersecurity learning and assessment.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
