@@ -1,1 +1,110 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Review your previous orders at Probe Shop.">
+  <title>My Orders | Probe Shop</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">P</span>
+        <span>Probe<span class="brand-light">Shop</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="products.html">Shop</a>
+        <a href="orders.html" class="active">Orders</a>
+        <a href="account.html">My Account</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="cart-link" href="cart.html">
+          Cart <span class="cart-count" id="cart-count">0</span>
+        </a>
+        <a class="login-link" href="login.html">Sign in</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="orders-page">
+      <div class="container">
+
+        <div class="orders-heading">
+          <div>
+            <p class="orders-eyebrow">YOUR SHOPPING HISTORY</p>
+            <h1>My Orders</h1>
+            <p>
+              Keep track of your purchases and review your order details.
+            </p>
+          </div>
+
+          <a href="products.html" class="orders-shop-link">
+            Continue Shopping
+          </a>
+        </div>
+
+        <div class="orders-content">
+          <div class="orders-list-heading">
+            <h2>Order History</h2>
+            <span id="orders-count">0 orders</span>
+          </div>
+
+          <div id="orders-list" class="orders-list" aria-live="polite">
+            <!-- Previous orders are displayed here by JavaScript. -->
+          </div>
+
+          <section class="orders-empty" id="orders-empty" hidden>
+            <div class="orders-empty-icon">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <path
+                  d="M12 10h40v45H12z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M21 22h22M21 32h22M21 42h14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+
+            <h3>No orders yet</h3>
+            <p>
+              Your order history will appear here after you complete
+              a purchase.
+            </p>
+
+            <a href="products.html" class="orders-primary-button">
+              Explore Products
+            </a>
+          </section>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© 2026 Probe Shop. A fictional shopping environment.</p>
+      <p>Created for controlled cybersecurity learning and assessment.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
+
