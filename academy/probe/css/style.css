@@ -593,3 +593,265 @@ a {
   }
 }
 
+
+/* =====================================
+   PRODUCT CATALOGUE
+===================================== */
+
+.catalogue-hero {
+  padding: 68px 0 64px;
+  background: var(--pale-blue);
+  text-align: center;
+}
+
+.catalogue-eyebrow {
+  margin-bottom: 13px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.catalogue-hero h1 {
+  margin-bottom: 14px;
+  color: var(--navy);
+  font-size: clamp(30px, 5vw, 43px);
+  line-height: 1.2;
+}
+
+.catalogue-hero p:last-child {
+  max-width: 570px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.catalogue-section {
+  padding: 65px 0 85px;
+  background: #fff;
+}
+
+.catalogue-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.catalogue-heading h2 {
+  margin-bottom: 8px;
+  color: var(--navy);
+  font-size: 27px;
+}
+
+.catalogue-heading p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.catalogue-total {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.catalogue-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.filter-button {
+  padding: 10px 17px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.filter-button:hover,
+.filter-button.active {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+
+.catalogue-message {
+  min-height: 22px;
+  margin-bottom: 12px;
+  color: var(--blue);
+  font-size: 13px;
+}
+
+.catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.catalogue-product {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #fff;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.catalogue-product:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(20, 43, 73, .09);
+}
+
+.catalogue-art {
+  position: relative;
+  display: flex;
+  height: 220px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--pale-blue);
+}
+
+.catalogue-art svg {
+  width: 76%;
+  height: 82%;
+  max-width: 240px;
+}
+
+.art-watch,
+.art-shirt {
+  background: #f2f4f8;
+}
+
+.art-backpack,
+.art-speaker {
+  background: #edf2f7;
+}
+
+.art-lamp {
+  background: #f5f3ee;
+}
+
+.product-label {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.catalogue-product-info {
+  padding: 20px;
+}
+
+.product-category {
+  display: inline-block;
+  margin-bottom: 9px;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.catalogue-product-info h3 {
+  margin-bottom: 8px;
+  color: var(--navy);
+  font-size: 17px;
+}
+
+.catalogue-product-info p {
+  min-height: 42px;
+  margin-bottom: 19px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.product-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+}
+
+.product-bottom strong {
+  color: var(--navy);
+  font-size: 16px;
+}
+
+.catalogue-add-button {
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--navy);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background .2s ease;
+}
+
+.catalogue-add-button:hover {
+  background: var(--blue);
+}
+
+.catalogue-add-button:disabled {
+  opacity: .7;
+  cursor: default;
+}
+
+@media (max-width: 850px) {
+  .catalogue-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .catalogue-hero {
+    padding: 48px 0;
+  }
+
+  .catalogue-section {
+    padding: 45px 0 60px;
+  }
+
+  .catalogue-heading {
+    align-items: flex-start;
+  }
+
+  .catalogue-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .catalogue-art {
+    height: 210px;
+  }
+
+  .catalogue-filters {
+    gap: 8px;
+  }
+
+  .filter-button {
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+}
+
+
