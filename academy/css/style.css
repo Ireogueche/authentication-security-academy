@@ -1,1 +1,559 @@
 /* Main stylesheet for the Security Assessment and Penetration Testing Academy */
+
+/* ==============================
+   GENERAL STYLES
+================================= */
+
+:root {
+  --paper: #f5f6f1;
+  --white: #ffffff;
+  --navy: #142b49;
+  --blue: #2563a6;
+  --text: #263548;
+  --muted: #68778a;
+  --border: #e1e7ee;
+  --pale-blue: #edf3f9;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--white);
+  color: var(--text);
+  line-height: 1.7;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.container {
+  width: 90%;
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.section {
+  padding: 85px 0;
+}
+
+
+/* ==============================
+   HEADER AND NAVIGATION
+================================= */
+
+.header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-container {
+  min-height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy);
+  color: var(--white);
+  border-radius: 8px;
+  font-size: 20px;
+}
+
+.brand-name {
+  font-size: 16px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.nav-links a {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--blue);
+}
+
+.menu-toggle {
+  display: none;
+  border: none;
+  background: none;
+  color: var(--navy);
+  font-size: 25px;
+  cursor: pointer;
+}
+
+
+/* ==============================
+   HERO SECTION
+================================= */
+
+.hero {
+  background: var(--paper);
+  padding: 100px 0;
+}
+
+.hero-content {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  align-items: center;
+  gap: 60px;
+}
+
+.eyebrow {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 15px;
+}
+
+.hero h1 {
+  color: var(--navy);
+  font-size: clamp(36px, 5vw, 54px);
+  line-height: 1.18;
+  margin-bottom: 22px;
+}
+
+.hero h1 span {
+  color: var(--blue);
+  display: block;
+}
+
+.hero-description {
+  color: var(--muted);
+  max-width: 600px;
+  font-size: 16px;
+  margin-bottom: 30px;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background: var(--blue);
+}
+
+.btn-secondary {
+  border: 1px solid var(--navy);
+  color: var(--navy);
+  background: transparent;
+}
+
+.btn-secondary:hover {
+  background: var(--pale-blue);
+}
+
+.hero-visual {
+  min-height: 280px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.shield {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  background: var(--pale-blue);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 75px;
+}
+
+.hero-visual p {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+/* ==============================
+   SECTION HEADINGS
+================================= */
+
+.section-heading {
+  margin-bottom: 35px;
+}
+
+.section-heading h2 {
+  color: var(--navy);
+  font-size: 30px;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+.section-heading > p:not(.eyebrow) {
+  color: var(--muted);
+}
+
+
+/* ==============================
+   INTRODUCTION
+================================= */
+
+.intro {
+  background: var(--white);
+}
+
+.intro-text {
+  max-width: 850px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+
+/* ==============================
+   VULNERABILITY CARDS
+================================= */
+
+.vulnerabilities {
+  background: var(--paper);
+}
+
+.vulnerability-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+
+.vulnerability-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 28px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vulnerability-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(20, 43, 73, 0.08);
+}
+
+.card-number {
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.vulnerability-card h3 {
+  color: var(--navy);
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.vulnerability-card p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.vulnerability-card a {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.vulnerability-card a:hover {
+  text-decoration: underline;
+}
+
+.section-action {
+  margin-top: 35px;
+}
+
+
+/* ==============================
+   PROBE SECTION
+================================= */
+
+.probe-section {
+  background: var(--white);
+}
+
+.probe-content {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: center;
+  gap: 55px;
+}
+
+.probe-content h2 {
+  color: var(--navy);
+  font-size: 32px;
+  margin-bottom: 15px;
+}
+
+.probe-content > div:first-child p:not(.eyebrow) {
+  color: var(--muted);
+  margin-bottom: 25px;
+}
+
+.probe-note {
+  background: var(--pale-blue);
+  border-radius: 10px;
+  padding: 30px;
+}
+
+.probe-icon {
+  width: 45px;
+  height: 45px;
+  background: var(--navy);
+  color: var(--white);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 18px;
+}
+
+.probe-note h3 {
+  color: var(--navy);
+  margin-bottom: 10px;
+}
+
+.probe-note p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 12px;
+  background: var(--white);
+  border-radius: 20px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+
+/* ==============================
+   ABOUT SECTION
+================================= */
+
+.about-section {
+  background: var(--paper);
+}
+
+.about-content {
+  max-width: 850px;
+}
+
+.about-content > p {
+  color: var(--muted);
+  margin-bottom: 25px;
+}
+
+.project-details {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 25px;
+}
+
+.project-details p {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.project-details p:last-child {
+  border-bottom: none;
+}
+
+.project-details strong {
+  color: var(--navy);
+}
+
+
+/* ==============================
+   FOOTER
+================================= */
+
+.footer {
+  background: var(--navy);
+  color: rgba(255, 255, 255, 0.8);
+  padding: 40px 0;
+  text-align: center;
+}
+
+.footer p {
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.footer-title {
+  color: var(--white);
+  font-size: 16px !important;
+  font-weight: 700;
+  margin-bottom: 12px !important;
+}
+
+.copyright {
+  margin-top: 22px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px !important;
+}
+
+
+/* ==============================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 768px) {
+
+  .section {
+    padding: 65px 0;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .nav-container {
+    position: relative;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 75px;
+    left: 0;
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .hero {
+    padding: 70px 0;
+  }
+
+  .hero-content {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .hero h1 {
+    font-size: 38px;
+  }
+
+  .hero-visual {
+    min-height: 230px;
+  }
+
+  .vulnerability-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .probe-content {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .section-heading h2 {
+    font-size: 26px;
+  }
+
+  .brand-name {
+    font-size: 14px;
+  }
+
+}
+
+@media (max-width: 420px) {
+
+  .container {
+    width: 92%;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn {
+    text-align: center;
+  }
+
+  .brand-name {
+    max-width: 180px;
+    line-height: 1.3;
+  }
+
+}
