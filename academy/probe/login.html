@@ -84,18 +84,16 @@
 
           </div>
 
-          <p class="checkout-form-message" role="status">
-            Authentication is not connected yet. This form is
-            currently a frontend demonstration.
-          </p>
+          <p
+            id="login-form-message"
+            class="checkout-form-message"
+            role="status"
+            aria-live="polite"
+          ></p>
 
-          <button type="button" class="checkout-submit-button" disabled>
-            Sign in — coming with backend
+          <button type="submit" class="checkout-submit-button">
+            Sign in
           </button>
-
-          <p class="checkout-disclaimer">
-            No password is submitted or stored by this demonstration form.
-          </p>
 
         </form>
 
@@ -139,5 +137,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
 </body>
 </html>
