@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,7 +51,7 @@
 
         <h2 id="register-form-heading">Customer registration</h2>
         <p class="checkout-section-description">
-          Enter your details to prepare your customer profile.
+          Enter your details to create your customer account.
         </p>
 
         <form id="register-form">
@@ -73,7 +72,7 @@
               >
             </div>
 
-            <div class="checkout-field">
+            <div class="checkout-field full-width">
               <label for="register-email">Email address</label>
               <input
                 type="email"
@@ -81,18 +80,7 @@
                 name="email"
                 placeholder="you@example.com"
                 autocomplete="email"
-                required
-              >
-            </div>
-
-            <div class="checkout-field">
-              <label for="register-phone">Phone number</label>
-              <input
-                type="tel"
-                id="register-phone"
-                name="phone"
-                placeholder="Enter your phone number"
-                autocomplete="tel"
+                maxlength="254"
                 required
               >
             </div>
@@ -105,7 +93,8 @@
                 name="password"
                 placeholder="Create a password"
                 autocomplete="new-password"
-                minlength="8"
+                minlength="10"
+                maxlength="128"
                 required
               >
             </div>
@@ -120,26 +109,24 @@
                 name="confirmPassword"
                 placeholder="Enter your password again"
                 autocomplete="new-password"
-                minlength="8"
+                minlength="10"
+                maxlength="128"
                 required
               >
             </div>
 
           </div>
 
-          <p class="checkout-form-message" role="status">
-            Account registration is not connected yet. This form is
-            currently a frontend demonstration.
-          </p>
+          <p
+            id="register-form-message"
+            class="checkout-form-message"
+            role="status"
+            aria-live="polite"
+          ></p>
 
-          <button type="button" class="checkout-submit-button" disabled>
-            Create account — coming with backend
+          <button type="submit" class="checkout-submit-button">
+            Create account
           </button>
-
-          <p class="checkout-disclaimer">
-            No account or password is created or stored by this
-            demonstration form.
-          </p>
 
         </form>
 
@@ -183,5 +170,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
 </body>
 </html>
