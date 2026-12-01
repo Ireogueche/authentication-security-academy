@@ -1,11 +1,10 @@
-
 document.addEventListener("DOMContentLoaded", () => {
 
   // =====================================
   // PRODUCT INFORMATION
   // =====================================
 
-  const products = {
+  let products = {
     P001: {
       id: "P001",
       name: "Wireless Headphones",
@@ -153,6 +152,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const cart = getCart();
     const existingItem = cart.find(item => item.id === productId);
+
+    if (
+      Number.isFinite(Number(product.stock)) &&
+      Number(product.stock) >= 0 &&
+      existingItem &&
+      existingItem.quantity >= Number(product.stock)
+    ) {
+      const message = document.getElementById("catalogue-message");
+      if (message) {
+        message.textContent = "The available stock limit has been reached.";
+      }
+      return;
+    }
+
+    if (
+      Number.isFinite(Number(product.stock)) &&
+      Number(product.stock) === 0
+    ) {
+      const message = document.getElementById("catalogue-message");
+      if (message) {
+        message.textContent = "This product is currently out of stock.";
+      }
+      return;
+    }
 
     if (existingItem) {
       existingItem.quantity += 1;
@@ -944,6 +967,165 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   // =====================================
+  // LOAD PRODUCTS FROM THE D1 DATABASE
+  // =====================================
+
+  function updateCatalogueFromProducts() {
+    const catalogueCards = document.querySelectorAll(".catalogue-product");
+
+    catalogueCards.forEach(card => {
+      const addButton = card.querySelector(".catalogue-add-button");
+      if (!addButton) return;
+
+      const product = products[addButton.dataset.productId];
+
+      if (!product) {
+        card.hidden = true;
+        return;
+      }
+
+      card.hidden = false;
+      card.dataset.category = product.category || "";
+
+      const categoryElement = card.querySelector(".product-category");
+      const nameElement = card.querySelector("h3");
+      const descriptionElement = card.querySelector(
+        ".catalogue-product-info p"
+      );
+      const priceElement = card.querySelector(".product-bottom strong");
+
+      if (categoryElement) {
+        categoryElement.textContent = product.category || "";
+      }
+
+      if (nameElement) {
+        nameElement.textContent = product.name || "Product";
+      }
+
+      if (descriptionElement && product.description) {
+        descriptionElement.textContent = product.description;
+      }
+
+      if (priceElement) {
+        priceElement.textContent = formatPrice(product.price);
+      }
+
+      if (!addButton.dataset.originalLabel) {
+        addButton.dataset.originalLabel =
+          addButton.textContent.trim() || "Add to Cart";
+      }
+
+      const outOfStock =
+        Number.isFinite(Number(product.stock)) &&
+        Number(product.stock) <= 0;
+
+      addButton.disabled = outOfStock;
+      addButton.textContent = outOfStock
+        ? "Out of Stock"
+        : addButton.dataset.originalLabel;
+    });
+
+    const totalElement = document.querySelector(".catalogue-total");
+    if (totalElement) {
+      const count = Object.keys(products).length;
+      totalElement.textContent =
+        `${count} ${count === 1 ? "product" : "products"}`;
+    }
+  }
+
+
+  async function loadProductsFromAPI() {
+    try {
+      const response = await fetch("/api/products", {
+        method: "GET",
+        headers: {
+          Accept: "application/json"
+        },
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error("The product API request failed.");
+      }
+
+      const data = await response.json();
+
+      if (
+        !data ||
+        data.success !== true ||
+        !Array.isArray(data.products) ||
+        data.products.length === 0
+      ) {
+        throw new Error("The product API returned an invalid response.");
+      }
+
+      const databaseProducts = {};
+
+      data.products.forEach(item => {
+        const id = String(item.id || "").trim();
+        const name = String(item.name || "").trim();
+        const category = String(item.category || "").trim();
+        const price = Number(item.price);
+        const stock = Number(item.stock);
+
+        if (
+          !id ||
+          !name ||
+          !category ||
+          !Number.isFinite(price) ||
+          price < 0 ||
+          !Number.isFinite(stock) ||
+          stock < 0
+        ) {
+          return;
+        }
+
+        databaseProducts[id] = {
+          id,
+          name,
+          description: String(item.description || ""),
+          category,
+          price,
+          stock,
+          image: item.image || null
+        };
+      });
+
+      if (Object.keys(databaseProducts).length === 0) {
+        throw new Error("No valid products were returned by the API.");
+      }
+
+      products = databaseProducts;
+
+      updateCatalogueFromProducts();
+      renderCart();
+      renderCheckout();
+      renderOrders();
+      renderAccount();
+
+      const catalogueMessage =
+        document.getElementById("catalogue-message");
+
+      if (catalogueMessage) {
+        catalogueMessage.textContent = "";
+      }
+    } catch (error) {
+      // Keep the built-in product information available if the API
+      // cannot be reached, such as when viewing the GitHub Pages copy.
+      updateCatalogueFromProducts();
+
+      const catalogueMessage =
+        document.getElementById("catalogue-message");
+
+      if (catalogueMessage) {
+        catalogueMessage.textContent =
+          "The live catalogue is unavailable. Showing the saved product information.";
+      }
+    }
+  }
+
+
+  // =====================================
   // INITIAL PAGE UPDATES
   // =====================================
 
@@ -952,5 +1134,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCheckout();
   renderOrders();
   renderAccount();
+
+  loadProductsFromAPI();
 
 });
