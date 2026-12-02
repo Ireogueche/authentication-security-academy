@@ -1,4 +1,7 @@
+
 const SESSION_COOKIE = "probe_shop_session";
+const ADMIN_SESSION_COOKIE = "probe_shop_admin_session";
+
 const SESSION_DURATION_SECONDS = 7 * 24 * 60 * 60;
 const PASSWORD_ITERATIONS = 100000;
 
@@ -59,15 +62,11 @@ export async function hashPassword(password) {
     256
   );
 
-  const passwordHash = bytesToBase64(
-    new Uint8Array(derivedBits)
-  );
-
   return [
     "pbkdf2",
     PASSWORD_ITERATIONS,
     bytesToBase64(salt),
-    passwordHash
+    bytesToBase64(new Uint8Array(derivedBits))
   ].join("$");
 }
 
@@ -84,7 +83,7 @@ export async function verifyPassword(password, storedHash) {
     if (
       !Number.isInteger(iterations) ||
       iterations < 1 ||
-      iterations > 100000
+      iterations > PASSWORD_ITERATIONS
     ) {
       return false;
     }
@@ -148,7 +147,29 @@ function getCookie(request, cookieName) {
   return null;
 }
 
-export async function createSession(env, customerId) {
+function createCookie(cookieName, token) {
+  return [
+    `${cookieName}=${token}`,
+    "HttpOnly",
+    "Secure",
+    "SameSite=Lax",
+    "Path=/",
+    `Max-Age=${SESSION_DURATION_SECONDS}`
+  ].join("; ");
+}
+
+function clearCookie(cookieName) {
+  return [
+    `${cookieName}=`,
+    "HttpOnly",
+    "Secure",
+    "SameSite=Lax",
+    "Path=/",
+    "Max-Age=0"
+  ].join("; ");
+}
+
+async function createStoredSession(env, tableName, idColumn, accountId) {
   const token = createToken();
   const tokenHash = await hashToken(token);
 
@@ -158,22 +179,28 @@ export async function createSession(env, customerId) {
 
   await env.DB
     .prepare(`
-      INSERT INTO sessions (id, customer_id, expires_at)
+      INSERT INTO ${tableName} (id, ${idColumn}, expires_at)
       VALUES (?, ?, ?)
     `)
-    .bind(tokenHash, customerId, expiresAt)
+    .bind(tokenHash, accountId, expiresAt)
     .run();
 
+  return { token, expiresAt };
+}
+
+// CUSTOMER AUTHENTICATION
+
+export async function createSession(env, customerId) {
+  const session = await createStoredSession(
+    env,
+    "sessions",
+    "customer_id",
+    customerId
+  );
+
   return {
-    cookie: [
-      `${SESSION_COOKIE}=${token}`,
-      "HttpOnly",
-      "Secure",
-      "SameSite=Lax",
-      "Path=/",
-      `Max-Age=${SESSION_DURATION_SECONDS}`
-    ].join("; "),
-    expiresAt
+    cookie: createCookie(SESSION_COOKIE, session.token),
+    expiresAt: session.expiresAt
   };
 }
 
@@ -219,12 +246,63 @@ export async function deleteCurrentSession(request, env) {
 }
 
 export function clearSessionCookie() {
-  return [
-    `${SESSION_COOKIE}=`,
-    "HttpOnly",
-    "Secure",
-    "SameSite=Lax",
-    "Path=/",
-    "Max-Age=0"
-  ].join("; ");
+  return clearCookie(SESSION_COOKIE);
+}
+
+// ADMINISTRATOR AUTHENTICATION
+
+export async function createAdminSession(env, adminId) {
+  const session = await createStoredSession(
+    env,
+    "admin_sessions",
+    "admin_id",
+    adminId
+  );
+
+  return {
+    cookie: createCookie(ADMIN_SESSION_COOKIE, session.token),
+    expiresAt: session.expiresAt
+  };
+}
+
+export async function getCurrentAdmin(request, env) {
+  const token = getCookie(request, ADMIN_SESSION_COOKIE);
+
+  if (!token) return null;
+
+  const tokenHash = await hashToken(token);
+  const now = new Date().toISOString();
+
+  return await env.DB
+    .prepare(`
+      SELECT
+        admins.id,
+        admins.full_name,
+        admins.email
+      FROM admin_sessions
+      INNER JOIN admins
+        ON admins.id = admin_sessions.admin_id
+      WHERE admin_sessions.id = ?
+        AND admin_sessions.expires_at > ?
+      LIMIT 1
+    `)
+    .bind(tokenHash, now)
+    .first();
+}
+
+export async function deleteCurrentAdminSession(request, env) {
+  const token = getCookie(request, ADMIN_SESSION_COOKIE);
+
+  if (token) {
+    const tokenHash = await hashToken(token);
+
+    await env.DB
+      .prepare("DELETE FROM admin_sessions WHERE id = ?")
+      .bind(tokenHash)
+      .run();
+  }
+}
+
+export function clearAdminSessionCookie() {
+  return clearCookie(ADMIN_SESSION_COOKIE);
 }
