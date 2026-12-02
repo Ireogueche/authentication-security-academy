@@ -19,7 +19,8 @@ export async function onRequestGet({ env }) {
         r.rating,
         r.review_text,
         r.created_at,
-        c.full_name AS customer_name
+        c.full_name AS customer_name,
+        c.email AS customer_email
       FROM reviews r
       JOIN customers c ON c.id = r.customer_id
       WHERE r.status = 'Published'
