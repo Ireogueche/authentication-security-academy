@@ -484,15 +484,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  // Record a demonstration order.
+  // Place the order through the server.
 
   const checkoutForm = document.getElementById("checkout-form");
 
   if (checkoutForm) {
-    checkoutForm.addEventListener("submit", event => {
+    checkoutForm.addEventListener("submit", async event => {
       event.preventDefault();
 
       const message = document.getElementById("checkout-form-message");
+      const submitButton = checkoutForm.querySelector(
+        'button[type="submit"]'
+      );
       const cart = getCart();
 
       if (cart.length === 0) {
@@ -505,14 +508,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const fullName = checkoutForm.elements.fullName.value.trim();
-      const email = checkoutForm.elements.email.value.trim();
-      const phone = checkoutForm.elements.phone.value.trim();
       const address = checkoutForm.elements.address.value.trim();
       const city = checkoutForm.elements.city.value.trim();
       const state = checkoutForm.elements.state.value.trim();
 
-      if (!fullName || !email || !phone || !address || !city || !state) {
+      if (!address || !city || !state) {
         if (message) {
           message.textContent =
             "Please complete all delivery information.";
@@ -533,87 +533,80 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const subtotal = calculateSubtotal(cart);
-
-      const order = {
-        id: "PS-" + Date.now(),
-        placedAt: new Date().toISOString(),
-
-        customer: {
-          fullName,
-          email,
-          phone,
-          address,
-          city,
-          state
-        },
-
-        items: cart.map(item => ({
-          id: item.id,
-          name: products[item.id].name,
-          price: products[item.id].price,
-          quantity: item.quantity
-        })),
-
-        subtotal,
-        total: subtotal,
-
-        paymentMethod: paymentOption.value,
-
-        paymentStatus: paymentOption.value === "test_payment"
-          ? "Simulation only - no real payment"
-          : "Cash on delivery - demonstration",
-
-        status: "Pending"
-      };
+      if (submitButton) submitButton.disabled = true;
+      if (message) message.textContent = "Placing your order...";
 
       try {
-        const orders = getOrders();
+        const response = await fetch("/api/checkout", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: cart.map(item => ({
+              id: item.id,
+              quantity: item.quantity
+            })),
+            address,
+            city,
+            state,
+            paymentMethod: paymentOption.value
+          })
+        });
 
-        orders.unshift(order);
+        if (response.status === 401) {
+          window.location.href = "/login.html";
+          return;
+        }
 
-        localStorage.setItem(
-          "probeShopOrders",
-          JSON.stringify(orders)
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || !data || data.success !== true) {
+          if (message) {
+            message.textContent =
+              data && data.message
+                ? data.message
+                : "Your order could not be placed. Please try again.";
+          }
+
+          return;
+        }
+
+        saveCart([]);
+
+        if (message) message.textContent = "";
+
+        const checkoutContent = document.getElementById("checkout-content");
+        const successPanel = document.getElementById("checkout-success");
+        const orderReference = document.getElementById(
+          "checkout-order-reference"
         );
 
-        localStorage.setItem("probeShopCart", JSON.stringify([]));
+        if (checkoutContent) checkoutContent.hidden = true;
+        if (successPanel) successPanel.hidden = false;
 
+        if (orderReference) {
+          orderReference.textContent = data.order.id;
+        }
+
+        updateCartCount();
+        renderAccount();
+
+        if (successPanel) {
+          successPanel.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+          });
+        }
       } catch (error) {
         if (message) {
           message.textContent =
-            "Your order could not be saved. Please try again.";
+            "Your order could not be placed. Please try again.";
         }
-
-        return;
-      }
-
-      const checkoutContent = document.getElementById("checkout-content");
-      const successPanel = document.getElementById("checkout-success");
-      const orderReference = document.getElementById(
-        "checkout-order-reference"
-      );
-
-      if (checkoutContent) checkoutContent.hidden = true;
-
-      if (successPanel) successPanel.hidden = false;
-
-      if (orderReference) {
-        orderReference.textContent = order.id;
-      }
-
-      updateCartCount();
-      renderAccount();
-
-      if (successPanel) {
-        successPanel.scrollIntoView({
-          behavior: "smooth",
-          block: "center"
-        });
+      } finally {
+        if (submitButton) submitButton.disabled = false;
       }
     });
   }
-
 
   // =====================================
   // ORDERS PAGE
