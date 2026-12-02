@@ -1,6 +1,7 @@
 import {
   hashPassword,
-  createSession
+  createSession,
+  deleteCurrentSession // CHANGE 1: added import
 } from "../../_utils/auth.js";
 
 export async function onRequestPost({ request, env }) {
@@ -72,6 +73,8 @@ export async function onRequestPost({ request, env }) {
 
     const customerId = result.meta.last_row_id;
 
+    await deleteCurrentSession(request, env); // CHANGE 2: end any existing session first
+
     const session = await createSession(env, customerId);
 
     return Response.json(
@@ -96,8 +99,8 @@ export async function onRequestPost({ request, env }) {
     return Response.json(
       {
         success: false,
-        message: "Unable to create your account.",
-        debug: String(error && error.message ? error.message : error)
+        message: "Unable to create your account."
+        // CHANGE 3: debug line removed
       },
       { status: 500 }
     );
