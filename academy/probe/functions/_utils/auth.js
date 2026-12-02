@@ -1,4 +1,3 @@
-
 const SESSION_COOKIE = "probe_shop_session";
 const SESSION_DURATION_SECONDS = 7 * 24 * 60 * 60;
 const PASSWORD_ITERATIONS = 100000;
@@ -85,7 +84,7 @@ export async function verifyPassword(password, storedHash) {
     if (
       !Number.isInteger(iterations) ||
       iterations < 1 ||
-      iterations > 1000000
+      iterations > 100000
     ) {
       return false;
     }
