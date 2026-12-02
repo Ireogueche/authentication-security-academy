@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administrator Sign In | Probe Shop</title>
+  <style>
+    :root {
+      --navy: #142b49;
+      --blue: #2563a6;
+      --pale-blue: #edf3f9;
+      --text: #26364a;
+      --muted: #68778a;
+      --border: #e5eaf0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 25px;
+      background: #f5f8fc;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 42px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 18px 50px rgba(20, 43, 73, .07);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 38px;
+      color: var(--navy);
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 37px;
+      height: 37px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--blue);
+      color: white;
+    }
+
+    .eyebrow {
+      margin-bottom: 10px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      color: var(--navy);
+      font-size: 29px;
+      line-height: 1.25;
+    }
+
+    .intro {
+      margin-bottom: 28px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 19px;
+    }
+
+    label {
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      outline: none;
+      color: var(--text);
+      background: #fff;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 166, .10);
+    }
+
+    button {
+      width: 100%;
+      min-height: 47px;
+      margin-top: 5px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--navy);
+      color: white;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background .2s ease;
+    }
+
+    button:hover { background: var(--blue); }
+    button:disabled { opacity: .65; cursor: wait; }
+
+    .message {
+      min-height: 22px;
+      margin: 14px 0 4px;
+      color: #b44848;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 25px;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .footer-note {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 480px) {
+      .login-card { padding: 30px 23px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <div class="brand">
+      <span class="brand-mark">P</span>
+      <span>Probe Shop</span>
+    </div>
+
+    <p class="eyebrow">Administration</p>
+    <h1>Administrator sign in</h1>
+    <p class="intro">
+      Sign in with your administrator account to access the Probe Shop management area.
+    </p>
+
+    <form id="admin-login-form">
+      <div class="field">
+        <label for="email">Email address</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="username"
+          placeholder="Administrator email"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          required
+        >
+      </div>
+
+      <p class="message" id="login-message" role="alert"></p>
+
+      <button type="submit" id="login-button">Sign in to dashboard</button>
+    </form>
+
+    <a class="back-link" href="../index.html">← Return to Probe Shop</a>
+
+    <p class="footer-note">
+      Probe Shop Administrator Area · Restricted access
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById("admin-login-form");
+    const message = document.getElementById("login-message");
+    const button = document.getElementById("login-button");
+
+    async function checkExistingSession() {
+      try {
+        const response = await fetch("../api/admin/me", {
+          credentials: "same-origin"
+        });
+
+        if (response.ok) {
+          window.location.replace("./index.html");
+        }
+      } catch (error) {
+        console.error("Session check failed:", error);
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      message.textContent = "";
+      button.disabled = true;
+      button.textContent = "Signing in...";
+
+      const email = form.email.value.trim();
+      const password = form.password.value;
+
+      try {
+        const response = await fetch("../api/admin/login", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          message.textContent = result.message || "Sign in failed. Check your details and try again.";
+          return;
+        }
+
+        window.location.replace("./index.html");
+      } catch (error) {
+        message.textContent = "Unable to connect. Please try again.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Sign in to dashboard";
+      }
+    });
+
+    checkExistingSession();
+  </script>
+</body>
+</html>
