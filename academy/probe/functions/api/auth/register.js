@@ -1,4 +1,3 @@
-
 import {
   hashPassword,
   createSession
@@ -93,10 +92,12 @@ export async function onRequestPost({ request, env }) {
       }
     );
   } catch (error) {
+    console.error("REGISTER ERROR:", error && error.stack ? error.stack : error);
     return Response.json(
       {
         success: false,
-        message: "Unable to create your account."
+        message: "Unable to create your account.",
+        debug: String(error && error.message ? error.message : error)
       },
       { status: 500 }
     );
