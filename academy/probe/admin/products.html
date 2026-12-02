@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Management | Probe Shop Admin</title>
+  <style>
+    :root {
+      --navy: #142b49;
+      --blue: #2563a6;
+      --pale: #edf3f9;
+      --slate: #68778a;
+      --border: #e1e7ee;
+      --white: #fff;
+      --danger: #b42318;
+      --success: #167647;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f7fa;
+      color: var(--navy);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, textarea, select { font: inherit; }
+
+    .topbar {
+      background: var(--navy);
+      color: white;
+      padding: 17px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand { font-weight: 700; letter-spacing: .2px; }
+
+    .topbar a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .topbar nav { display: flex; gap: 22px; align-items: center; }
+
+    main {
+      width: min(1180px, 92%);
+      margin: 38px auto;
+    }
+
+    .heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    h1 { font-size: 27px; margin: 0 0 7px; }
+    .muted { color: var(--slate); font-size: 14px; }
+
+    .button {
+      border: 0;
+      border-radius: 7px;
+      padding: 11px 17px;
+      cursor: pointer;
+      font-weight: 600;
+      background: var(--blue);
+      color: white;
+    }
+
+    .button:hover { filter: brightness(.93); }
+    .button.secondary { background: var(--pale); color: var(--navy); }
+    .button.danger { background: #fff0ef; color: var(--danger); }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 19px 21px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .panel-head h2 { margin: 0; font-size: 17px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 15px 19px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    th {
+      color: var(--slate);
+      font-weight: 600;
+      background: #fafbfd;
+    }
+
+    td { vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .product-name { font-weight: 650; }
+    .product-id { color: var(--slate); font-size: 12px; margin-top: 4px; }
+
+    .actions { display: flex; gap: 8px; }
+    .actions button { padding: 7px 11px; font-size: 12px; }
+
+    .notice {
+      display: none;
+      margin: 0 0 18px;
+      padding: 12px 15px;
+      border-radius: 7px;
+      font-size: 14px;
+    }
+
+    .notice.error { display: block; background: #fff0ef; color: var(--danger); }
+    .notice.success { display: block; background: #eaf7ef; color: var(--success); }
+
+    .empty, .loading {
+      text-align: center;
+      padding: 40px 15px;
+      color: var(--slate);
+      font-size: 14px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 30, 48, .48);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(540px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.16);
+    }
+
+    .modal h2 { margin: 0 0 7px; font-size: 21px; }
+    .modal-intro { margin: 0 0 22px; color: var(--slate); font-size: 13px; }
+
+    .field { margin-bottom: 15px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 7px;
+    }
+
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d5dde7;
+      border-radius: 7px;
+      background: white;
+      color: var(--navy);
+      outline: none;
+    }
+
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,166,.1);
+    }
+
+    .field textarea { min-height: 85px; resize: vertical; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 22px;
+    }
+
+    .help {
+      font-size: 11px;
+      color: var(--slate);
+      margin-top: 5px;
+    }
+
+    @media (max-width: 650px) {
+      .topbar { padding: 15px 4%; }
+      .topbar nav { gap: 12px; }
+      .topbar nav a:first-child { display: none; }
+      main { margin: 27px auto; }
+      .heading { align-items: flex-start; flex-direction: column; }
+      .form-grid { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Probe Shop <span style="font-weight:400;opacity:.75">/ Admin</span></div>
+    <nav>
+      <a href="./index.html">Dashboard</a>
+      <a href="../index.html">View Shop</a>
+      <a href="#" id="logoutLink">Sign out</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="heading">
+      <div>
+        <h1>Product Management</h1>
+        <div class="muted">Create, update and manage the shop catalogue.</div>
+      </div>
+      <button class="button" id="addProductButton">+ Add product</button>
+    </section>
+
+    <div id="notice" class="notice" role="status"></div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Shop products</h2>
+        <span class="muted" id="productCount">Loading…</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productRows">
+            <tr><td colspan="5" class="loading">Loading products…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="productModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">Add product</h2>
+      <p class="modal-intro">Enter the product details for the Probe Shop catalogue.</p>
+
+      <form id="productForm">
+        <div class="field">
+          <label for="productId">Product ID</label>
+          <input id="productId" maxlength="50" required placeholder="e.g. P007">
+          <div class="help">Use a unique ID that is not already assigned to another product.</div>
+        </div>
+
+        <div class="field">
+          <label for="productName">Product name</label>
+          <input id="productName" maxlength="150" required>
+        </div>
+
+        <div class="field">
+          <label for="productDescription">Description</label>
+          <textarea id="productDescription" maxlength="2000"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="productCategory">Category</label>
+          <input id="productCategory" maxlength="80" required placeholder="e.g. Electronics">
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="productPrice">Price (₦)</label>
+            <input id="productPrice" type="number" min="0" step="0.01" required>
+          </div>
+          <div class="field">
+            <label for="productStock">Stock quantity</label>
+            <input id="productStock" type="number" min="0" step="1" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="productImage">Image path or URL</label>
+          <input id="productImage" maxlength="1000" placeholder="assets/images/product.jpg">
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="button secondary" id="cancelButton">Cancel</button>
+          <button type="submit" class="button" id="saveButton">Save product</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const API = "../api/admin/products";
+    const rows = document.getElementById("productRows");
+    const notice = document.getElementById("notice");
+    const modal = document.getElementById("productModal");
+    const form = document.getElementById("productForm");
+
+    let products = [];
+    let editingId = null;
+
+    function showNotice(message, type = "error") {
+      notice.textContent = message;
+      notice.className = `notice ${type}`;
+    }
+
+    function clearNotice() {
+      notice.textContent = "";
+      notice.className = "notice";
+    }
+
+    function formatPrice(kobo) {
+      return new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN"
+      }).format(kobo / 100);
+    }
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 401) {
+        window.location.href = "./login.html";
+        throw new Error("Administrator session expired.");
+      }
+
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || "The request could not be completed.");
+      }
+
+      return data;
+    }
+
+    async function checkAdmin() {
+      try {
+        const response = await fetch("../api/admin/me", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          window.location.href = "./login.html";
+          return false;
+        }
+
+        return true;
+      } catch {
+        window.location.href = "./login.html";
+        return false;
+      }
+    }
+
+    function renderProducts() {
+      document.getElementById("productCount").textContent =
+        `${products.length} product${products.length === 1 ? "" : "s"}`;
+
+      if (!products.length) {
+        rows.innerHTML = '<tr><td colspan="5" class="empty">No products found.</td></tr>';
+        return;
+      }
+
+      rows.replaceChildren();
+
+      products.forEach(product => {
+        const tr = document.createElement("tr");
+
+        const productCell = document.createElement("td");
+        const name = document.createElement("div");
+        name.className = "product-name";
+        name.textContent = product.name;
+
+        const id = document.createElement("div");
+        id.className = "product-id";
+        id.textContent = product.id;
+
+        productCell.append(name, id);
+
+        const category = document.createElement("td");
+        category.textContent = product.category;
+
+        const price = document.createElement("td");
+        price.textContent = formatPrice(product.price);
+
+        const stock = document.createElement("td");
+        stock.textContent = product.stock;
+
+        const actions = document.createElement("td");
+        const actionWrap = document.createElement("div");
+        actionWrap.className = "actions";
+
+        const editButton = document.createElement("button");
+        editButton.className = "button secondary";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => openEdit(product.id));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "button danger";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => deleteProduct(product.id));
+
+        actionWrap.append(editButton, deleteButton);
+        actions.append(actionWrap);
+
+        tr.append(productCell, category, price, stock, actions);
+        rows.append(tr);
+      });
+    }
+
+    async function loadProducts() {
+      rows.innerHTML = '<tr><td colspan="5" class="loading">Loading products…</td></tr>';
+
+      try {
+        const data = await request(API);
+        products = data.products || [];
+        renderProducts();
+      } catch (error) {
+        rows.innerHTML = '<tr><td colspan="5" class="empty">Products could not be loaded.</td></tr>';
+        showNotice(error.message);
+      }
+    }
+
+    function openAdd() {
+      editingId = null;
+      form.reset();
+      document.getElementById("productId").disabled = false;
+      document.getElementById("modalTitle").textContent = "Add product";
+      document.getElementById("saveButton").textContent = "Save product";
+      modal.classList.add("open");
+      document.getElementById("productId").focus();
+    }
+
+    function openEdit(id) {
+      const product = products.find(item => item.id === id);
+      if (!product) return;
+
+      editingId = id;
+      document.getElementById("productId").value = product.id;
+      document.getElementById("productId").disabled = true;
+      document.getElementById("productName").value = product.name || "";
+      document.getElementById("productDescription").value = product.description || "";
+      document.getElementById("productCategory").value = product.category || "";
+      document.getElementById("productPrice").value = (product.price / 100).toFixed(2);
+      document.getElementById("productStock").value = product.stock;
+      document.getElementById("productImage").value = product.image || "";
+
+      document.getElementById("modalTitle").textContent = "Edit product";
+      document.getElementById("saveButton").textContent = "Save changes";
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      form.reset();
+      document.getElementById("productId").disabled = false;
+      editingId = null;
+    }
+
+    async function deleteProduct(id) {
+      const product = products.find(item => item.id === id);
+      if (!product) return;
+
+      if (!confirm(`Delete "${product.name}"? This action cannot be undone.`)) return;
+
+      clearNotice();
+
+      try {
+        const data = await request(API, {
+          method: "DELETE",
+          body: JSON.stringify({ id })
+        });
+
+        showNotice(data.message, "success");
+        await loadProducts();
+      } catch (error) {
+        showNotice(error.message);
+      }
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      clearNotice();
+
+      const priceNaira = Number(document.getElementById("productPrice").value);
+      const stock = Number(document.getElementById("productStock").value);
+
+      if (!Number.isFinite(priceNaira) || priceNaira < 0 ||
+          !Number.isSafeInteger(Math.round(priceNaira * 100))) {
+        showNotice("Enter a valid product price.");
+        return;
+      }
+
+      if (!Number.isSafeInteger(stock) || stock < 0) {
+        showNotice("Enter a valid whole-number stock quantity.");
+        return;
+      }
+
+      const product = {
+        id: editingId || document.getElementById("productId").value.trim(),
+        name: document.getElementById("productName").value.trim(),
+        description: document.getElementById("productDescription").value.trim(),
+        category: document.getElementById("productCategory").value.trim(),
+        price: Math.round(priceNaira * 100),
+        stock,
+        image: document.getElementById("productImage").value.trim()
+      };
+
+      const saveButton = document.getElementById("saveButton");
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving…";
+
+      try {
+        const data = await request(API, {
+          method: editingId ? "PUT" : "POST",
+          body: JSON.stringify(product)
+        });
+
+        closeModal();
+        showNotice(data.message, "success");
+        await loadProducts();
+      } catch (error) {
+        showNotice(error.message);
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = editingId ? "Save changes" : "Save product";
+      }
+    });
+
+    document.getElementById("addProductButton").addEventListener("click", openAdd);
+    document.getElementById("cancelButton").addEventListener("click", closeModal);
+
+    document.getElementById("logoutLink").addEventListener("click", async event => {
+      event.preventDefault();
+
+      try {
+        await fetch("../api/admin/logout", {
+          method: "POST",
+          credentials: "same-origin"
+        });
+      } finally {
+        window.location.href = "./login.html";
+      }
+    });
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeModal();
+    });
+
+    (async function init() {
+      if (await checkAdmin()) {
+        await loadProducts();
+      }
+    })();
+  </script>
+</body>
+</html>
