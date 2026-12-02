@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Management | Probe Shop Admin</title>
+  <style>
+    :root {
+      --navy: #142b49;
+      --blue: #2563a6;
+      --pale: #edf3f9;
+      --slate: #68778a;
+      --border: #e2e8f0;
+      --background: #f6f8fb;
+      --white: #fff;
+      --red: #b42318;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--navy);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 18px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    header strong { font-size: 18px; }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    main {
+      width: min(1120px, 90%);
+      margin: 38px auto;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 7px;
+      font-size: 27px;
+    }
+
+    .muted {
+      color: var(--slate);
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .button {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 15px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .primary {
+      background: var(--blue);
+      color: white;
+    }
+
+    .secondary {
+      background: var(--pale);
+      color: var(--navy);
+    }
+
+    .button:hover { filter: brightness(.96); }
+
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 19px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .search {
+      width: min(280px, 100%);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font: inherit;
+      font-size: 13px;
+      outline-color: var(--blue);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 15px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    th {
+      color: var(--slate);
+      font-weight: 600;
+      background: #fbfcfe;
+    }
+
+    td { color: var(--navy); }
+
+    .customer-name { font-weight: 600; }
+
+    .view-button {
+      background: var(--pale);
+      color: var(--blue);
+    }
+
+    .message {
+      padding: 28px 20px;
+      color: var(--slate);
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 27, 45, .48);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .modal {
+      width: min(480px, 100%);
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 15px 45px rgba(0,0,0,.15);
+    }
+
+    .modal h2 { margin: 0 0 20px; }
+
+    .detail {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail:last-of-type { border-bottom: 0; }
+
+    .detail small {
+      display: block;
+      color: var(--slate);
+      margin-bottom: 5px;
+    }
+
+    .detail strong {
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 22px;
+    }
+
+    @media (max-width: 600px) {
+      main { margin: 25px auto; }
+      h1 { font-size: 23px; }
+      .panel-head { align-items: stretch; }
+      .search { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <strong>Probe Shop · Admin</strong>
+    <a href="./index.html">← Dashboard</a>
+  </header>
+
+  <main>
+    <div class="topline">
+      <div>
+        <h1>Customer Management</h1>
+        <p class="muted">View registered customers and their shopping activity.</p>
+      </div>
+      <a class="button secondary" href="./index.html">Back to dashboard</a>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Registered Customers</h2>
+        <input
+          class="search"
+          id="searchInput"
+          type="search"
+          placeholder="Search name, email or location..."
+          aria-label="Search customers"
+        >
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Email</th>
+              <th>Location</th>
+              <th>Orders</th>
+              <th>Total Spent</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="customerRows">
+            <tr><td colspan="6" class="message">Loading customers...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="customerModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">Customer Details</h2>
+      <div id="customerDetails"></div>
+      <div class="modal-actions">
+        <button class="button secondary" id="closeModal" type="button">Close</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const rows = document.getElementById("customerRows");
+    const searchInput = document.getElementById("searchInput");
+    const modal = document.getElementById("customerModal");
+    const details = document.getElementById("customerDetails");
+
+    let customers = [];
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function formatMoney(kobo) {
+      return new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN",
+        maximumFractionDigits: 2
+      }).format(Number(kobo || 0) / 100);
+    }
+
+    function renderCustomers(list) {
+      if (!list.length) {
+        rows.innerHTML = `
+          <tr><td colspan="6" class="message">No customers found.</td></tr>
+        `;
+        return;
+      }
+
+      rows.innerHTML = list.map(customer => `
+        <tr>
+          <td class="customer-name">${escapeHTML(customer.full_name)}</td>
+          <td>${escapeHTML(customer.email)}</td>
+          <td>${escapeHTML([customer.city, customer.state].filter(Boolean).join(", ") || "—")}</td>
+          <td>${Number(customer.order_count || 0)}</td>
+          <td>${formatMoney(customer.total_spent)}</td>
+          <td>
+            <button
+              class="button view-button"
+              type="button"
+              data-customer-id="${Number(customer.id)}"
+            >View</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function showCustomer(customer) {
+      details.innerHTML = `
+        <div class="detail">
+          <small>Customer ID</small>
+          <strong>${Number(customer.id)}</strong>
+        </div>
+        <div class="detail">
+          <small>Full name</small>
+          <strong>${escapeHTML(customer.full_name)}</strong>
+        </div>
+        <div class="detail">
+          <small>Email address</small>
+          <strong>${escapeHTML(customer.email)}</strong>
+        </div>
+        <div class="detail">
+          <small>Location</small>
+          <strong>${escapeHTML([customer.city, customer.state].filter(Boolean).join(", ") || "Not provided")}</strong>
+        </div>
+        <div class="detail">
+          <small>Registered</small>
+          <strong>${escapeHTML(customer.created_at || "Not available")}</strong>
+        </div>
+        <div class="detail">
+          <small>Number of orders</small>
+          <strong>${Number(customer.order_count || 0)}</strong>
+        </div>
+        <div class="detail">
+          <small>Total spent</small>
+          <strong>${formatMoney(customer.total_spent)}</strong>
+        </div>
+      `;
+
+      modal.style.display = "flex";
+    }
+
+    async function loadCustomers() {
+      try {
+        const response = await fetch("../api/admin/me", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          window.location.href = "./login.html";
+          return;
+        }
+
+        const result = await fetch("../api/admin/customers", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        const data = await result.json();
+
+        if (!result.ok || !data.success) {
+          throw new Error(data.message || "Unable to load customers.");
+        }
+
+        customers = data.customers || [];
+        renderCustomers(customers);
+
+      } catch (error) {
+        rows.innerHTML = `
+          <tr><td colspan="6" class="message">${escapeHTML(error.message)}</td></tr>
+        `;
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      const term = searchInput.value.trim().toLowerCase();
+
+      const filtered = customers.filter(customer => {
+        const searchable = [
+          customer.full_name,
+          customer.email,
+          customer.city,
+          customer.state
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(term);
+      });
+
+      renderCustomers(filtered);
+    });
+
+    rows.addEventListener("click", event => {
+      const button = event.target.closest("[data-customer-id]");
+      if (!button) return;
+
+      const customer = customers.find(
+        item => Number(item.id) === Number(button.dataset.customerId)
+      );
+
+      if (customer) showCustomer(customer);
+    });
+
+    document.getElementById("closeModal").addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) modal.style.display = "none";
+    });
+
+    loadCustomers();
+  </script>
+</body>
+</html>
