@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
 
   // =====================================
@@ -43,6 +44,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
+  // Orders are now loaded from the D1 database.
+  let customerOrders = [];
 
   // =====================================
   // SHARED STORAGE FUNCTIONS
@@ -56,7 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return fallback;
     }
   }
-
 
   function getCart() {
     const storedCart = getStoredData("probeShopCart");
@@ -77,7 +79,6 @@ document.addEventListener("DOMContentLoaded", () => {
       .filter(item => item.quantity > 0);
   }
 
-
   function saveCart(cart) {
     try {
       localStorage.setItem(
@@ -90,19 +91,52 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-
   function getOrders() {
-    const storedOrders = getStoredData("probeShopOrders");
-    return Array.isArray(storedOrders) ? storedOrders : [];
+    return customerOrders;
   }
 
+  async function loadOrdersFromAPI() {
+    try {
+      const response = await fetch("/api/orders", {
+        method: "GET",
+        headers: {
+          Accept: "application/json"
+        },
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        customerOrders = [];
+        renderOrders();
+        renderAccount();
+        return;
+      }
+
+      const data = await response.json();
+
+      customerOrders =
+        data &&
+        data.success === true &&
+        Array.isArray(data.orders)
+          ? data.orders
+          : [];
+
+    } catch (error) {
+      customerOrders = [];
+    }
+
+    renderOrders();
+    renderAccount();
+  }
 
   function formatPrice(amount) {
     const value = Number(amount);
-    return "₦" + (Number.isFinite(value) ? value : 0)
-      .toLocaleString("en-NG");
-  }
 
+    return "₦" + (
+      Number.isFinite(value) ? value : 0
+    ).toLocaleString("en-NG");
+  }
 
   function formatDate(dateValue) {
     const date = new Date(dateValue);
@@ -118,15 +152,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-
   function calculateSubtotal(cart) {
     return cart.reduce((total, item) => {
       const product = products[item.id];
-
       return total + product.price * item.quantity;
     }, 0);
   }
-
 
   function updateCartCount() {
     const cartCount = document.getElementById("cart-count");
@@ -139,7 +170,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     cartCount.textContent = totalItems;
   }
-
 
   // =====================================
   // PRODUCT CATALOGUE
@@ -160,9 +190,12 @@ document.addEventListener("DOMContentLoaded", () => {
       existingItem.quantity >= Number(product.stock)
     ) {
       const message = document.getElementById("catalogue-message");
+
       if (message) {
-        message.textContent = "The available stock limit has been reached.";
+        message.textContent =
+          "The available stock limit has been reached.";
       }
+
       return;
     }
 
@@ -171,9 +204,12 @@ document.addEventListener("DOMContentLoaded", () => {
       Number(product.stock) === 0
     ) {
       const message = document.getElementById("catalogue-message");
+
       if (message) {
-        message.textContent = "This product is currently out of stock.";
+        message.textContent =
+          "This product is currently out of stock.";
       }
+
       return;
     }
 
@@ -207,13 +243,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-
   document.querySelectorAll(".catalogue-add-button").forEach(button => {
     button.addEventListener("click", () => {
       addToCart(button.dataset.productId);
     });
   });
-
 
   // Catalogue category filters.
 
@@ -243,7 +277,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (message) message.textContent = "";
     });
   });
-
 
   // =====================================
   // CART PAGE
@@ -357,7 +390,6 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCartCount();
   }
 
-
   // Handle cart quantity changes and removal.
 
   document.addEventListener("click", event => {
@@ -400,7 +432,6 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAccount();
   });
 
-
   // Prevent checkout when the cart is empty.
 
   const cartCheckoutButton = document.getElementById("checkout-button");
@@ -412,7 +443,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-
 
   // =====================================
   // CHECKOUT PAGE
@@ -483,7 +513,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-
   // Place the order through the server.
 
   const checkoutForm = document.getElementById("checkout-form");
@@ -540,7 +569,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const response = await fetch("/api/checkout", {
           method: "POST",
           credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({
             items: cart.map(item => ({
               id: item.id,
@@ -589,7 +620,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         updateCartCount();
-        renderAccount();
+
+        // Refresh the database order history after checkout.
+        await loadOrdersFromAPI();
 
         if (successPanel) {
           successPanel.scrollIntoView({
@@ -597,6 +630,7 @@ document.addEventListener("DOMContentLoaded", () => {
             block: "center"
           });
         }
+
       } catch (error) {
         if (message) {
           message.textContent =
@@ -775,7 +809,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-
   // =====================================
   // MY ACCOUNT DASHBOARD
   // =====================================
@@ -797,7 +830,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const nameElement = document.getElementById("account-name");
     const emailElement = document.getElementById("account-email");
-    const phoneElement = document.getElementById("account-phone");
     const addressElement = document.getElementById("account-address");
 
     const profileNote = document.getElementById("account-profile-note");
@@ -820,77 +852,31 @@ document.addEventListener("DOMContentLoaded", () => {
       totalSpent.textContent = formatPrice(totalOrderValue);
     }
 
-    const latestOrder = orders[0];
-    const customer = latestOrder && latestOrder.customer
-      ? latestOrder.customer
-      : null;
-
-    if (customer) {
-      const firstName = String(customer.fullName || "")
-        .trim()
-        .split(/\s+/)[0];
-
-      if (greeting) {
-        greeting.textContent = firstName
-          ? `Welcome back, ${firstName}`
-          : "Welcome to Probe Shop";
-      }
-
-      if (description) {
-        description.textContent =
-          "Here is an overview of your shopping activity.";
-      }
-
-      if (nameElement) {
-        nameElement.textContent = customer.fullName || "Not available";
-      }
-
-      if (emailElement) {
-        emailElement.textContent = customer.email || "Not available";
-      }
-
-      if (phoneElement) {
-        phoneElement.textContent = customer.phone || "Not available";
-      }
-
-      const addressParts = [
-        customer.address,
-        customer.city,
-        customer.state
-      ].filter(Boolean);
-
-      if (addressElement) {
-        addressElement.textContent = addressParts.length
-          ? addressParts.join(", ")
-          : "Not available";
-      }
-
-      if (profileNote) {
-        profileNote.textContent =
-          "Customer information is displayed using your most recent demonstration order.";
-      }
-
-    } else {
-      if (greeting) {
-        greeting.textContent = "Welcome to Probe Shop";
-      }
-
-      if (description) {
-        description.textContent =
-          "Place your first order to see your shopping activity here.";
-      }
-
-      if (nameElement) nameElement.textContent = "Not available";
-      if (emailElement) emailElement.textContent = "Not available";
-      if (phoneElement) phoneElement.textContent = "Not available";
-      if (addressElement) addressElement.textContent = "Not available";
-
-      if (profileNote) {
-        profileNote.textContent =
-          "Your customer details will appear here after you place a demonstration order.";
-      }
+    if (greeting) {
+      greeting.textContent = "Welcome to Probe Shop";
     }
 
+    if (description) {
+      description.textContent =
+        "Here is an overview of your shopping activity.";
+    }
+
+    if (nameElement && !nameElement.textContent.trim()) {
+      nameElement.textContent = "Not available";
+    }
+
+    if (emailElement && !emailElement.textContent.trim()) {
+      emailElement.textContent = "Not available";
+    }
+
+    if (addressElement && !addressElement.textContent.trim()) {
+      addressElement.textContent = "Not available";
+    }
+
+    if (profileNote) {
+      profileNote.textContent =
+        "Your account information is managed through your signed-in session.";
+    }
 
     // Display recent orders.
 
@@ -958,7 +944,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-
   // =====================================
   // LOAD PRODUCTS FROM THE D1 DATABASE
   // =====================================
@@ -968,6 +953,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     catalogueCards.forEach(card => {
       const addButton = card.querySelector(".catalogue-add-button");
+
       if (!addButton) return;
 
       const product = products[addButton.dataset.productId];
@@ -1019,13 +1005,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const totalElement = document.querySelector(".catalogue-total");
+
     if (totalElement) {
       const count = Object.keys(products).length;
+
       totalElement.textContent =
         `${count} ${count === 1 ? "product" : "products"}`;
     }
   }
-
 
   async function loadProductsFromAPI() {
     try {
@@ -1102,9 +1089,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (catalogueMessage) {
         catalogueMessage.textContent = "";
       }
+
     } catch (error) {
       // Keep the built-in product information available if the API
       // cannot be reached, such as when viewing the GitHub Pages copy.
+
       updateCatalogueFromProducts();
 
       const catalogueMessage =
@@ -1117,7 +1106,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-
   // =====================================
   // INITIAL PAGE UPDATES
   // =====================================
@@ -1129,5 +1117,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderAccount();
 
   loadProductsFromAPI();
+  loadOrdersFromAPI();
 
 });
