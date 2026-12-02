@@ -1,7 +1,7 @@
 
 const SESSION_COOKIE = "probe_shop_session";
 const SESSION_DURATION_SECONDS = 7 * 24 * 60 * 60;
-const PASSWORD_ITERATIONS = 120000;
+const PASSWORD_ITERATIONS = 100000;
 
 function bytesToBase64(bytes) {
   let binary = "";
