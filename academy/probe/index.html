@@ -7,6 +7,173 @@
   <meta name="description" content="Probe Shop — a fictional online store created for a hands-on web application security assessment project.">
   <title>Probe Shop | Online Store</title>
   <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .reviews-section {
+      padding: 75px 0;
+      background: #f5f8fc;
+    }
+
+    .reviews-layout {
+      display: grid;
+      grid-template-columns: 1fr 0.85fr;
+      gap: 35px;
+      align-items: start;
+    }
+
+    .reviews-list {
+      display: grid;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .review-card {
+      background: #fff;
+      border: 1px solid #e1e7ee;
+      border-radius: 10px;
+      padding: 21px;
+    }
+
+    .review-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .reviewer-name {
+      color: #142b49;
+      font-weight: 650;
+      font-size: 14px;
+    }
+
+    .review-stars {
+      color: #c58b18;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .review-card p {
+      color: #68778a;
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .review-date {
+      display: block;
+      color: #8995a5;
+      font-size: 12px;
+      margin-top: 13px;
+    }
+
+    .review-form-card {
+      background: #fff;
+      border: 1px solid #e1e7ee;
+      border-radius: 10px;
+      padding: 25px;
+    }
+
+    .review-form-card h3 {
+      color: #142b49;
+      margin: 0 0 8px;
+      font-size: 19px;
+    }
+
+    .review-form-card > p {
+      color: #68778a;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0 0 22px;
+    }
+
+    .review-field {
+      margin-bottom: 17px;
+    }
+
+    .review-field label {
+      display: block;
+      color: #142b49;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .review-field select,
+    .review-field textarea {
+      width: 100%;
+      border: 1px solid #dce3eb;
+      border-radius: 7px;
+      padding: 12px;
+      font: inherit;
+      font-size: 14px;
+      color: #142b49;
+      background: white;
+    }
+
+    .review-field textarea {
+      min-height: 125px;
+      resize: vertical;
+    }
+
+    .review-field select:focus,
+    .review-field textarea:focus {
+      outline: 2px solid #2563a6;
+      outline-offset: 1px;
+    }
+
+    .review-message {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .review-message.success {
+      display: block;
+      background: #eaf6ef;
+      color: #18794e;
+    }
+
+    .review-message.error {
+      display: block;
+      background: #fcebea;
+      color: #b42318;
+    }
+
+    .review-signin {
+      padding: 17px;
+      background: #edf3f9;
+      border-radius: 8px;
+      color: #142b49;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .review-signin a {
+      color: #2563a6;
+      font-weight: 650;
+    }
+
+    .reviews-loading {
+      color: #68778a;
+      font-size: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .reviews-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .reviews-section {
+        padding: 55px 0;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -171,6 +338,39 @@
       </div>
     </section>
 
+    <section class="reviews-section" id="customer-reviews">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">CUSTOMER FEEDBACK</span>
+            <h2>What our customers say</h2>
+            <p>Read feedback from people who have shopped with us.</p>
+          </div>
+        </div>
+
+        <div class="reviews-layout">
+          <div>
+            <div class="reviews-list" id="reviewsList">
+              <p class="reviews-loading">Loading customer reviews...</p>
+            </div>
+          </div>
+
+          <div class="review-form-card">
+            <h3>Share your experience</h3>
+            <p>Tell us about your experience shopping at Probe Shop.</p>
+
+            <div id="reviewFormArea">
+              <div class="review-signin">
+                Please <a href="login.html">sign in</a> to submit a customer review.
+              </div>
+            </div>
+
+            <div id="reviewMessage" class="review-message" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="shop-cta">
       <div class="container cta-content">
         <div>
@@ -196,6 +396,167 @@
 
   <script src="js/main.js"></script>
   <script src="js/session.js"></script>
+
+  <script>
+    const reviewsList = document.getElementById("reviewsList");
+    const reviewFormArea = document.getElementById("reviewFormArea");
+    const reviewMessage = document.getElementById("reviewMessage");
+
+    function escapeReviewHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function renderReviews(reviews) {
+      if (!reviews.length) {
+        reviewsList.innerHTML =
+          '<p class="reviews-loading">No customer reviews yet. Be the first to share your experience.</p>';
+        return;
+      }
+
+      reviewsList.innerHTML = reviews.map(review => {
+        const rating = Math.max(1, Math.min(5, Number(review.rating) || 1));
+        const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+
+        return `
+          <article class="review-card">
+            <div class="review-card-header">
+              <span class="reviewer-name">${escapeReviewHTML(review.customer_name)}</span>
+              <span class="review-stars" aria-label="${rating} out of 5 stars">${stars}</span>
+            </div>
+            <p>${escapeReviewHTML(review.review_text)}</p>
+            <span class="review-date">${escapeReviewHTML(review.created_at || "")}</span>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadReviews() {
+      try {
+        const response = await fetch("api/reviews", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to load reviews.");
+        }
+
+        renderReviews(data.reviews || []);
+      } catch {
+        reviewsList.innerHTML =
+          '<p class="reviews-loading">Customer reviews are temporarily unavailable.</p>';
+      }
+    }
+
+    async function checkCustomerSession() {
+      try {
+        const response = await fetch("api/auth/me", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        if (!response.ok) return;
+
+        reviewFormArea.innerHTML = `
+          <form id="customerReviewForm">
+            <div class="review-field">
+              <label for="reviewRating">Your rating</label>
+              <select id="reviewRating" name="rating" required>
+                <option value="">Select a rating</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Very good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Fair</option>
+                <option value="1">1 - Poor</option>
+              </select>
+            </div>
+
+            <div class="review-field">
+              <label for="reviewText">Your review</label>
+              <textarea
+                id="reviewText"
+                name="reviewText"
+                minlength="5"
+                maxlength="1000"
+                placeholder="Share your shopping experience..."
+                required
+              ></textarea>
+            </div>
+
+            <button type="submit" class="button button-primary">
+              Submit review
+            </button>
+          </form>
+        `;
+
+        document.getElementById("customerReviewForm")
+          .addEventListener("submit", submitReview);
+
+      } catch {
+        // The sign-in prompt remains visible if session checking fails.
+      }
+    }
+
+    async function submitReview(event) {
+      event.preventDefault();
+
+      const form = event.currentTarget;
+      const button = form.querySelector('button[type="submit"]');
+
+      button.disabled = true;
+      button.textContent = "Submitting...";
+
+      reviewMessage.className = "review-message";
+      reviewMessage.textContent = "";
+
+      try {
+        const response = await fetch("api/reviews", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            rating: form.rating.value,
+            reviewText: form.reviewText.value
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to submit your review.");
+        }
+
+        reviewMessage.textContent =
+          "Your review has been submitted successfully.";
+
+        reviewMessage.className = "review-message success";
+
+        form.reset();
+        await loadReviews();
+
+      } catch (error) {
+        reviewMessage.textContent = error.message;
+        reviewMessage.className = "review-message error";
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "Submit review";
+      }
+    }
+
+    loadReviews();
+    checkCustomerSession();
+  </script>
+
 </body>
 </html>
-
