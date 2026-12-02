@@ -44,11 +44,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  // Orders are now loaded from the D1 database.
   let customerOrders = [];
+  let cartItems = [];
+  let isAuthenticated = false;
+  let cartReady = false;
+
+  const CART_STORAGE_KEY = "probeShopCart";
 
   // =====================================
-  // SHARED STORAGE FUNCTIONS
+  // SHARED STORAGE AND CART FUNCTIONS
   // =====================================
 
   function getStoredData(key, fallback = []) {
@@ -60,40 +64,313 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function getCart() {
-    const storedCart = getStoredData("probeShopCart");
+  function normalizeCart(items) {
+    if (!Array.isArray(items)) return [];
 
-    if (!Array.isArray(storedCart)) return [];
+    const combined = new Map();
 
-    return storedCart
-      .filter(item => {
-        return item &&
-          products[item.id] &&
-          Number.isFinite(Number(item.quantity)) &&
-          Number(item.quantity) > 0;
-      })
-      .map(item => ({
-        id: item.id,
-        quantity: Math.floor(Number(item.quantity))
-      }))
-      .filter(item => item.quantity > 0);
+    items.forEach(item => {
+      if (!item) return;
+
+      const id = String(item.id || item.product_id || "").trim();
+      const quantity = Number(item.quantity);
+
+      if (
+        !products[id] ||
+        !Number.isInteger(quantity) ||
+        quantity < 1
+      ) {
+        return;
+      }
+
+      const stock = Number(products[id].stock);
+      const currentQuantity = combined.get(id) || 0;
+      const requestedQuantity = currentQuantity + quantity;
+
+      const allowedQuantity =
+        Number.isFinite(stock) && stock >= 0
+          ? Math.min(requestedQuantity, stock)
+          : requestedQuantity;
+
+      if (allowedQuantity > 0) {
+        combined.set(id, allowedQuantity);
+      }
+    });
+
+    return Array.from(combined, ([id, quantity]) => ({
+      id,
+      quantity
+    }));
   }
 
-  function saveCart(cart) {
+  function getCart() {
+    return cartItems;
+  }
+
+  function getLocalCart() {
+    return normalizeCart(getStoredData(CART_STORAGE_KEY));
+  }
+
+  function saveLocalCart(cart) {
     try {
       localStorage.setItem(
-        "probeShopCart",
+        CART_STORAGE_KEY,
         JSON.stringify(cart)
       );
+
       return true;
     } catch (error) {
       return false;
     }
   }
 
+  function clearLocalCart() {
+    try {
+      localStorage.removeItem(CART_STORAGE_KEY);
+    } catch (error) {
+      // The server cart remains authoritative for signed-in customers.
+    }
+  }
+
+  async function saveCart(cart) {
+    const normalizedCart = normalizeCart(cart);
+
+    if (!isAuthenticated) {
+      if (!saveLocalCart(normalizedCart)) {
+        return {
+          success: false,
+          message: "Unable to save your cart. Please try again."
+        };
+      }
+
+      cartItems = normalizedCart;
+
+      return { success: true };
+    }
+
+    try {
+      const response = await fetch("/api/cart", {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          items: normalizedCart
+        })
+      });
+
+      const data = await response.json().catch(() => null);
+
+      if (response.status === 401) {
+        isAuthenticated = false;
+
+        return {
+          success: false,
+          message: "Your session has expired. Please sign in again."
+        };
+      }
+
+      if (!response.ok || !data || data.success !== true) {
+        return {
+          success: false,
+          message:
+            data && data.message
+              ? data.message
+              : "Unable to update your database cart."
+        };
+      }
+
+      const returnedItems = Array.isArray(data.items)
+        ? data.items
+        : normalizedCart;
+
+      cartItems = normalizeCart(returnedItems);
+
+      return { success: true };
+
+    } catch (error) {
+      return {
+        success: false,
+        message: "Unable to connect to your cart. Please try again."
+      };
+    }
+  }
+
+  async function loadCartFromAPI() {
+    const response = await fetch("/api/cart", {
+      method: "GET",
+      credentials: "same-origin",
+      headers: {
+        Accept: "application/json"
+      },
+      cache: "no-store"
+    });
+
+    if (response.status === 401) {
+      throw new Error("Your session has expired.");
+    }
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok || !data || data.success !== true) {
+      throw new Error(
+        data && data.message
+          ? data.message
+          : "Unable to load your database cart."
+      );
+    }
+
+    const items = Array.isArray(data.items)
+      ? data.items
+      : Array.isArray(data.cart)
+        ? data.cart
+        : [];
+
+    return normalizeCart(items);
+  }
+
+  async function initializeCart() {
+    cartReady = false;
+
+    // Start with the saved guest cart while initialization runs.
+    cartItems = getLocalCart();
+    updateCartCount();
+    renderCart();
+    renderCheckout();
+    renderAccount();
+
+    try {
+      const sessionResponse = await fetch("/api/auth/me", {
+        method: "GET",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json"
+        },
+        cache: "no-store"
+      });
+
+      isAuthenticated = sessionResponse.ok;
+
+      if (!isAuthenticated) {
+        cartItems = getLocalCart();
+        cartReady = true;
+
+        renderCart();
+        renderCheckout();
+        renderAccount();
+
+        return;
+      }
+
+      // Load the signed-in customer's cart from D1.
+      const databaseCart = await loadCartFromAPI();
+
+      // Merge any guest cart with the customer's existing D1 cart.
+      const guestCart = getLocalCart();
+      const merged = new Map();
+
+      databaseCart.forEach(item => {
+        merged.set(item.id, item.quantity);
+      });
+
+      guestCart.forEach(item => {
+        const current = merged.get(item.id) || 0;
+        merged.set(item.id, current + item.quantity);
+      });
+
+      const mergedCart = normalizeCart(
+        Array.from(merged, ([id, quantity]) => ({
+          id,
+          quantity
+        }))
+      );
+
+      // Save the merged cart to D1 before clearing browser storage.
+      const saveResult = await saveCart(mergedCart);
+
+      if (!saveResult.success) {
+        throw new Error(saveResult.message);
+      }
+
+      clearLocalCart();
+
+      cartReady = true;
+
+      renderCart();
+      renderCheckout();
+      renderAccount();
+
+    } catch (error) {
+      console.error("CART INITIALIZATION ERROR:", error);
+
+      cartReady = false;
+
+      const message = document.getElementById("cart-message");
+
+      if (message) {
+        message.textContent =
+          "Your cart could not be synchronized. Please refresh the page and try again.";
+      }
+    }
+  }
+
   function getOrders() {
     return customerOrders;
   }
+
+  // =====================================
+  // GENERAL DISPLAY FUNCTIONS
+  // =====================================
+
+  function formatPrice(amount) {
+    const value = Number(amount);
+
+    return "₦" + (
+      Number.isFinite(value) ? value : 0
+    ).toLocaleString("en-NG");
+  }
+
+  function formatDate(dateValue) {
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) {
+      return "Date unavailable";
+    }
+
+    return date.toLocaleDateString("en-NG", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  function calculateSubtotal(cart) {
+    return cart.reduce((total, item) => {
+      const product = products[item.id];
+
+      if (!product) return total;
+
+      return total + product.price * item.quantity;
+    }, 0);
+  }
+
+  function updateCartCount() {
+    const cartCount = document.getElementById("cart-count");
+
+    if (!cartCount) return;
+
+    const totalItems = getCart().reduce((total, item) => {
+      return total + item.quantity;
+    }, 0);
+
+    cartCount.textContent = totalItems;
+  }
+
+  // =====================================
+  // ORDER HISTORY API
+  // =====================================
 
   async function loadOrdersFromAPI() {
     try {
@@ -130,85 +407,49 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAccount();
   }
 
-  function formatPrice(amount) {
-    const value = Number(amount);
-
-    return "₦" + (
-      Number.isFinite(value) ? value : 0
-    ).toLocaleString("en-NG");
-  }
-
-  function formatDate(dateValue) {
-    const date = new Date(dateValue);
-
-    if (Number.isNaN(date.getTime())) {
-      return "Date unavailable";
-    }
-
-    return date.toLocaleDateString("en-NG", {
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    });
-  }
-
-  function calculateSubtotal(cart) {
-    return cart.reduce((total, item) => {
-      const product = products[item.id];
-      return total + product.price * item.quantity;
-    }, 0);
-  }
-
-  function updateCartCount() {
-    const cartCount = document.getElementById("cart-count");
-
-    if (!cartCount) return;
-
-    const totalItems = getCart().reduce((total, item) => {
-      return total + item.quantity;
-    }, 0);
-
-    cartCount.textContent = totalItems;
-  }
-
   // =====================================
   // PRODUCT CATALOGUE
   // =====================================
 
-  function addToCart(productId) {
-    const product = products[productId];
-
-    if (!product) return;
-
-    const cart = getCart();
-    const existingItem = cart.find(item => item.id === productId);
-
-    if (
-      Number.isFinite(Number(product.stock)) &&
-      Number(product.stock) >= 0 &&
-      existingItem &&
-      existingItem.quantity >= Number(product.stock)
-    ) {
+  async function addToCart(productId) {
+    if (!cartReady) {
       const message = document.getElementById("catalogue-message");
 
       if (message) {
         message.textContent =
-          "The available stock limit has been reached.";
+          "Your cart is still loading. Please try again.";
       }
 
       return;
     }
 
-    if (
-      Number.isFinite(Number(product.stock)) &&
-      Number(product.stock) === 0
-    ) {
-      const message = document.getElementById("catalogue-message");
+    const product = products[productId];
 
-      if (message) {
-        message.textContent =
-          "This product is currently out of stock.";
-      }
+    if (!product) return;
+
+    const cart = getCart().map(item => ({ ...item }));
+    const existingItem = cart.find(item => item.id === productId);
+
+    const stock = Number(product.stock);
+
+    if (
+      Number.isFinite(stock) &&
+      stock >= 0 &&
+      stock === 0
+    ) {
+      showCatalogueMessage("This product is currently out of stock.");
+      return;
+    }
+
+    if (
+      Number.isFinite(stock) &&
+      stock >= 0 &&
+      existingItem &&
+      existingItem.quantity >= stock
+    ) {
+      showCatalogueMessage(
+        "The available stock limit has been reached."
+      );
 
       return;
     }
@@ -222,24 +463,28 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    if (!saveCart(cart)) {
-      const message = document.getElementById("catalogue-message");
+    const result = await saveCart(cart);
 
-      if (message) {
-        message.textContent =
-          "Unable to update your cart. Please try again.";
-      }
-
+    if (!result.success) {
+      showCatalogueMessage(result.message);
       return;
     }
 
     updateCartCount();
+    renderCart();
+    renderCheckout();
+    renderAccount();
 
+    showCatalogueMessage(
+      `${product.name} has been added to your cart.`
+    );
+  }
+
+  function showCatalogueMessage(messageText) {
     const message = document.getElementById("catalogue-message");
 
     if (message) {
-      message.textContent =
-        `${product.name} has been added to your cart.`;
+      message.textContent = messageText;
     }
   }
 
@@ -272,9 +517,7 @@ document.addEventListener("DOMContentLoaded", () => {
         product.style.display = matches ? "" : "none";
       });
 
-      const message = document.getElementById("catalogue-message");
-
-      if (message) message.textContent = "";
+      showCatalogueMessage("");
     });
   });
 
@@ -333,6 +576,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     cart.forEach(item => {
       const product = products[item.id];
+
+      if (!product) return;
+
       const lineTotal = product.price * item.quantity;
 
       const cartItem = document.createElement("article");
@@ -392,7 +638,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Handle cart quantity changes and removal.
 
-  document.addEventListener("click", event => {
+  document.addEventListener("click", async event => {
     const button = event.target.closest("[data-action]");
 
     if (!button) return;
@@ -406,12 +652,32 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const cart = getCart();
+    if (!cartReady) return;
+
+    const cart = getCart().map(item => ({ ...item }));
     const item = cart.find(entry => entry.id === productId);
 
     if (!item) return;
 
     if (action === "increase") {
+      const product = products[productId];
+      const stock = Number(product && product.stock);
+
+      if (
+        Number.isFinite(stock) &&
+        stock >= 0 &&
+        item.quantity >= stock
+      ) {
+        const message = document.getElementById("cart-message");
+
+        if (message) {
+          message.textContent =
+            "The available stock limit has been reached.";
+        }
+
+        return;
+      }
+
       item.quantity += 1;
     }
 
@@ -425,7 +691,21 @@ document.addEventListener("DOMContentLoaded", () => {
       updatedCart = cart.filter(entry => entry.id !== productId);
     }
 
-    if (!saveCart(updatedCart)) return;
+    const result = await saveCart(updatedCart);
+
+    if (!result.success) {
+      const message = document.getElementById("cart-message");
+
+      if (message) {
+        message.textContent = result.message;
+      }
+
+      return;
+    }
+
+    const message = document.getElementById("cart-message");
+
+    if (message) message.textContent = "";
 
     renderCart();
     renderCheckout();
@@ -438,7 +718,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (cartCheckoutButton) {
     cartCheckoutButton.addEventListener("click", event => {
-      if (getCart().length === 0) {
+      if (!cartReady || getCart().length === 0) {
         event.preventDefault();
       }
     });
@@ -475,6 +755,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     cart.forEach(item => {
       const product = products[item.id];
+
+      if (!product) return;
+
       const lineTotal = product.price * item.quantity;
 
       const row = document.createElement("div");
@@ -514,6 +797,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Place the order through the server.
+  // The server retrieves the cart directly from D1.
 
   const checkoutForm = document.getElementById("checkout-form");
 
@@ -525,15 +809,19 @@ document.addEventListener("DOMContentLoaded", () => {
       const submitButton = checkoutForm.querySelector(
         'button[type="submit"]'
       );
-      const cart = getCart();
 
-      if (cart.length === 0) {
+      if (!cartReady || getCart().length === 0) {
         if (message) {
           message.textContent =
-            "Your cart is empty. Add products before checking out.";
+            "Your cart is empty or still loading. Please try again.";
         }
 
         renderCheckout();
+        return;
+      }
+
+      if (!isAuthenticated) {
+        window.location.href = "/login.html";
         return;
       }
 
@@ -570,13 +858,10 @@ document.addEventListener("DOMContentLoaded", () => {
           method: "POST",
           credentials: "same-origin",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            Accept: "application/json"
           },
           body: JSON.stringify({
-            items: cart.map(item => ({
-              id: item.id,
-              quantity: item.quantity
-            })),
             address,
             city,
             state,
@@ -602,7 +887,10 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        saveCart([]);
+        // The checkout API has already cleared the D1 cart.
+        // Clear the local cart as well in case old guest data remains.
+        cartItems = [];
+        clearLocalCart();
 
         if (message) message.textContent = "";
 
@@ -620,8 +908,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         updateCartCount();
+        renderCart();
+        renderAccount();
 
-        // Refresh the database order history after checkout.
         await loadOrdersFromAPI();
 
         if (successPanel) {
@@ -878,8 +1167,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "Your account information is managed through your signed-in session.";
     }
 
-    // Display recent orders.
-
     accountPage.innerHTML = "";
 
     if (orders.length === 0) {
@@ -945,7 +1232,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =====================================
-  // LOAD PRODUCTS FROM THE D1 DATABASE
+  // UPDATE CATALOGUE FROM D1
   // =====================================
 
   function updateCatalogueFromProducts() {
@@ -1078,6 +1365,22 @@ document.addEventListener("DOMContentLoaded", () => {
       products = databaseProducts;
 
       updateCatalogueFromProducts();
+
+      // Re-normalize the cart using current database stock values.
+      if (cartReady) {
+        const normalizedCart = normalizeCart(getCart());
+
+        if (
+          JSON.stringify(normalizedCart) !== JSON.stringify(getCart())
+        ) {
+          const result = await saveCart(normalizedCart);
+
+          if (!result.success) {
+            console.error("CART STOCK UPDATE ERROR:", result.message);
+          }
+        }
+      }
+
       renderCart();
       renderCheckout();
       renderOrders();
@@ -1116,7 +1419,11 @@ document.addEventListener("DOMContentLoaded", () => {
   renderOrders();
   renderAccount();
 
-  loadProductsFromAPI();
+  // Load the catalogue before merging carts so stock limits are known.
+  loadProductsFromAPI().then(async () => {
+    await initializeCart();
+  });
+
   loadOrdersFromAPI();
 
 });
