@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Management | Probe Shop Admin</title>
+  <style>
+    :root {
+      --navy: #142b49;
+      --blue: #2563a6;
+      --pale: #edf3f9;
+      --slate: #68778a;
+      --border: #e2e8f0;
+      --background: #f6f8fb;
+      --white: #fff;
+      --red: #b42318;
+      --green: #18794e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--navy);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 18px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header strong { font-size: 18px; }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    main {
+      width: min(1120px, 90%);
+      margin: 38px auto;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 7px;
+      font-size: 27px;
+    }
+
+    .muted {
+      margin: 0;
+      color: var(--slate);
+      font-size: 14px;
+    }
+
+    .button {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 15px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .primary {
+      background: var(--blue);
+      color: white;
+    }
+
+    .secondary {
+      background: var(--pale);
+      color: var(--navy);
+    }
+
+    .danger {
+      background: #fcebea;
+      color: var(--red);
+    }
+
+    .button:hover { filter: brightness(.96); }
+
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 19px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .filter {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: white;
+      color: var(--navy);
+      font: inherit;
+      font-size: 13px;
+      min-width: 160px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      min-width: 850px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 15px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--slate);
+      font-weight: 600;
+      background: #fbfcfe;
+    }
+
+    .review-text {
+      max-width: 300px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .stars {
+      color: #c58b18;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--pale);
+    }
+
+    .status-published {
+      color: var(--green);
+      background: #e9f6ef;
+    }
+
+    .status-pending {
+      color: #8a5b08;
+      background: #fff5dc;
+    }
+
+    .status-hidden {
+      color: var(--red);
+      background: #fcebea;
+    }
+
+    .actions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .message {
+      padding: 28px 20px;
+      color: var(--slate);
+      text-align: center;
+    }
+
+    .notice {
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: 7px;
+      background: var(--pale);
+      color: var(--navy);
+      font-size: 13px;
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      main { margin: 25px auto; }
+      h1 { font-size: 23px; }
+      .panel-head { align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <strong>Probe Shop · Admin</strong>
+    <a href="./index.html">← Dashboard</a>
+  </header>
+
+  <main>
+    <div class="topline">
+      <div>
+        <h1>Review Management</h1>
+        <p class="muted">Review customer feedback and control what appears publicly.</p>
+      </div>
+      <a class="button secondary" href="./index.html">Back to dashboard</a>
+    </div>
+
+    <div class="notice" id="notice" role="status"></div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Customer Reviews</h2>
+        <select class="filter" id="statusFilter" aria-label="Filter reviews by status">
+          <option value="All">All reviews</option>
+          <option value="Pending">Pending</option>
+          <option value="Published">Published</option>
+          <option value="Hidden">Hidden</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Email</th>
+              <th>Rating</th>
+              <th>Review</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reviewRows">
+            <tr><td colspan="6" class="message">Loading reviews...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const rows = document.getElementById("reviewRows");
+    const statusFilter = document.getElementById("statusFilter");
+    const notice = document.getElementById("notice");
+
+    let reviews = [];
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function showNotice(message) {
+      notice.textContent = message;
+      notice.style.display = "block";
+      window.setTimeout(() => {
+        notice.style.display = "none";
+      }, 3500);
+    }
+
+    function statusClass(status) {
+      return {
+        Published: "status-published",
+        Pending: "status-pending",
+        Hidden: "status-hidden"
+      }[status] || "";
+    }
+
+    function renderReviews() {
+      const selected = statusFilter.value;
+      const filtered = selected === "All"
+        ? reviews
+        : reviews.filter(review => review.status === selected);
+
+      if (!filtered.length) {
+        rows.innerHTML = `
+          <tr><td colspan="6" class="message">No reviews found.</td></tr>
+        `;
+        return;
+      }
+
+      rows.innerHTML = filtered.map(review => `
+        <tr>
+          <td><strong>${escapeHTML(review.customer_name)}</strong></td>
+          <td>${escapeHTML(review.customer_email)}</td>
+          <td><span class="stars">${"★".repeat(Number(review.rating))}${"☆".repeat(5 - Number(review.rating))}</span></td>
+          <td><div class="review-text">${escapeHTML(review.review_text)}</div></td>
+          <td>
+            <span class="status ${statusClass(review.status)}">
+              ${escapeHTML(review.status)}
+            </span>
+          </td>
+          <td>
+            <div class="actions">
+              ${review.status !== "Published" ? `
+                <button class="button primary" data-id="${Number(review.id)}" data-status="Published">Publish</button>
+              ` : ""}
+              ${review.status !== "Pending" ? `
+                <button class="button secondary" data-id="${Number(review.id)}" data-status="Pending">Pending</button>
+              ` : ""}
+              ${review.status !== "Hidden" ? `
+                <button class="button danger" data-id="${Number(review.id)}" data-status="Hidden">Hide</button>
+              ` : ""}
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadReviews() {
+      try {
+        const authResponse = await fetch("../api/admin/me", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        if (!authResponse.ok) {
+          window.location.href = "./login.html";
+          return;
+        }
+
+        const response = await fetch("../api/admin/reviews", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to load reviews.");
+        }
+
+        reviews = data.reviews || [];
+        renderReviews();
+
+      } catch (error) {
+        rows.innerHTML = `
+          <tr><td colspan="6" class="message">${escapeHTML(error.message)}</td></tr>
+        `;
+      }
+    }
+
+    async function updateStatus(id, status) {
+      try {
+        const response = await fetch("../api/admin/reviews", {
+          method: "PUT",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, status })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to update review.");
+        }
+
+        const review = reviews.find(item => Number(item.id) === Number(id));
+        if (review) review.status = status;
+
+        renderReviews();
+        showNotice("Review status updated.");
+
+      } catch (error) {
+        showNotice(error.message);
+      }
+    }
+
+    rows.addEventListener("click", event => {
+      const button = event.target.closest("[data-id][data-status]");
+      if (!button) return;
+
+      updateStatus(Number(button.dataset.id), button.dataset.status);
+    });
+
+    statusFilter.addEventListener("change", renderReviews);
+
+    loadReviews();
+  </script>
+</body>
+</html>
