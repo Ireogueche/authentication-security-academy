@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Authentication security assessment of username enumeration and password brute-force testing in Probe Shop.">
+  <title>Authentication Weaknesses | Security Assessment Academy</title>
+  <link rel="stylesheet" href="../css/style.css">
+
+  <style>
+    .report-hero {
+      padding: 64px 20px;
+      background: #edf3f9;
+    }
+
+    .report-hero .container,
+    .report-content {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      color: #2563a6;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .report-hero h1 {
+      margin: 14px 0;
+      color: #142b49;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.2;
+    }
+
+    .report-hero p,
+    .report-content p {
+      color: #68778a;
+      line-height: 1.8;
+    }
+
+    .report-content {
+      padding: 48px 24px 76px;
+    }
+
+    .report-section {
+      margin-bottom: 40px;
+    }
+
+    .report-section h2 {
+      margin-bottom: 12px;
+      color: #142b49;
+      font-size: 1.45rem;
+    }
+
+    .report-section h3 {
+      margin: 24px 0 10px;
+      color: #142b49;
+      font-size: 1.12rem;
+    }
+
+    .report-section ul,
+    .report-section ol {
+      padding-left: 22px;
+      color: #526174;
+      line-height: 1.9;
+    }
+
+    .finding-note {
+      margin: 22px 0;
+      padding: 20px;
+      border-left: 4px solid #2563a6;
+      border-radius: 6px;
+      background: #edf3f9;
+    }
+
+    .finding-note p {
+      margin: 0;
+    }
+
+    .status-label {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      background: #e5f3eb;
+      color: #21633d;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .pending-label {
+      background: #fff3dc;
+      color: #805414;
+    }
+
+    .code-example {
+      overflow-x: auto;
+      padding: 18px;
+      border-radius: 8px;
+      background: #f3f5f8;
+      color: #142b49;
+      font-family: monospace;
+      font-size: .9rem;
+    }
+
+    .evidence-placeholder {
+      padding: 24px;
+      border: 1px dashed #aebdcd;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .evidence-placeholder p {
+      margin: 0;
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 36px;
+    }
+
+    .report-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 12px 20px;
+      border: 1px solid #2563a6;
+      border-radius: 8px;
+      background: #2563a6;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .report-button.secondary {
+      background: #fff;
+      color: #2563a6;
+    }
+
+    .report-button:hover {
+      opacity: .88;
+    }
+
+    .report-button:focus-visible {
+      outline: 3px solid #2563a6;
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .report-hero {
+        padding: 48px 20px;
+      }
+
+      .report-content {
+        padding: 36px 20px 56px;
+      }
+
+      .report-actions {
+        flex-direction: column;
+      }
+
+      .report-button {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="container">
+      <a class="logo" href="../index.html">Security Assessment Academy</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <div class="nav-links">
+          <a href="../index.html">Home</a>
+          <a href="index.html" aria-current="page">Vulnerabilities</a>
+          <a href="https://authentication-security-academy.pages.dev/" target="_blank" rel="noopener noreferrer">Probe Shop</a>
+          <a href="../index.html#about">About</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="report-hero">
+      <div class="container">
+        <p class="eyebrow">Assessment 01 · Authentication Security</p>
+        <h1>Authentication Weaknesses</h1>
+        <p>
+          This assessment examines weaknesses in Probe Shop's
+          authentication process, focusing on username enumeration
+          and controlled password brute-force testing.
+        </p>
+      </div>
+    </section>
+
+    <article class="report-content">
+
+      <section class="report-section">
+        <h2>1. Understanding Authentication Weaknesses</h2>
+        <p>
+          Authentication verifies the identity of a user attempting
+          to access an application. Weaknesses in this process can
+          help attackers identify valid accounts or repeatedly test
+          passwords against an account.
+        </p>
+        <p>
+          This assessment examines two related areas: differences
+          in login responses that reveal whether an account exists,
+          and the application's resistance to repeated password
+          guesses.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>2. Username Enumeration</h2>
+        <span class="status-label">Confirmed finding</span>
+
+        <h3>What is Username Enumeration?</h3>
+        <p>
+          Username enumeration occurs when an application reveals
+          whether an account exists through its responses to login
+          or registration requests.
+        </p>
+        <p>
+          For example, an application might respond differently
+          when an email address is not registered compared with
+          when the email exists but the password is incorrect.
+        </p>
+
+        <h3>Where It Was Found</h3>
+        <p>
+          The weakness was identified in the Probe Shop customer
+          login endpoint:
+        </p>
+        <div class="code-example">
+          POST /api/auth/login
+        </div>
+
+        <h3>Testing Methodology</h3>
+        <ol>
+          <li>Submit a login request using an unregistered email address.</li>
+          <li>Record the response returned by the application.</li>
+          <li>Submit another request using a registered email and an incorrect password.</li>
+          <li>Compare the two responses.</li>
+        </ol>
+
+        <h3>Evidence and Observation</h3>
+        <p>
+          The application returned different error messages for
+          an unknown email address and an incorrect password
+          associated with an existing account.
+        </p>
+
+        <div class="finding-note">
+          <p>
+            <strong>Confirmed result:</strong> The difference in
+            login responses allows an observer to distinguish
+            registered email addresses from unregistered ones.
+          </p>
+        </div>
+
+        <div class="evidence-placeholder">
+          <p><strong>Burp Suite evidence to be added here.</strong></p>
+          <p>
+            Insert your actual screenshots showing both login
+            requests and their different responses.
+          </p>
+        </div>
+
+        <h3>Security Impact</h3>
+        <ul>
+          <li>Attackers can identify valid customer accounts.</li>
+          <li>Identified accounts can become targets for further attacks.</li>
+          <li>Customer account privacy is reduced.</li>
+        </ul>
+
+        <h3>Recommended Remediation</h3>
+        <p>
+          Return a consistent authentication error message regardless
+          of whether the email address exists or the password is
+          incorrect. Avoid exposing account-existence information
+          through response content or other observable differences.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>3. Password Brute-Force Testing</h2>
+        <span class="status-label pending-label">Testing not yet documented</span>
+
+        <h3>What is a Password Brute-Force Attack?</h3>
+        <p>
+          A password brute-force attack involves repeatedly submitting
+          different password guesses in an attempt to gain access to
+          an account.
+        </p>
+        <p>
+          The assessment will use a small, custom password list and
+          Burp Suite Intruder in Sniper mode against a synthetic
+          Probe Shop test account.
+        </p>
+
+        <h3>Planned Testing Methodology</h3>
+        <ol>
+          <li>Create a dedicated synthetic test account.</li>
+          <li>Prepare a small custom list of test passwords.</li>
+          <li>Capture the login request in Burp Suite.</li>
+          <li>Configure the password parameter as the Sniper payload position.</li>
+          <li>Run a controlled test and examine the responses and rate-limit behaviour.</li>
+        </ol>
+
+        <h3>Evidence and Results</h3>
+        <div class="evidence-placeholder">
+          <p><strong>Brute-force test evidence will be added after testing.</strong></p>
+          <p>
+            This section will contain the actual Intruder results,
+            relevant response comparisons and observations about
+            the application's rate limiting.
+          </p>
+        </div>
+
+        <h3>Security Considerations</h3>
+        <p>
+          Testing will remain limited to the project's own synthetic
+          accounts and controlled environment. The results will be
+          documented separately from the confirmed username-enumeration
+          finding.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>4. Recommended Authentication Improvements</h2>
+        <ul>
+          <li>Use consistent login error messages.</li>
+          <li>Enforce effective rate limiting for repeated login attempts.</li>
+          <li>Use strong password requirements and screen against commonly used passwords.</li>
+          <li>Monitor unusual authentication activity.</li>
+          <li>Consider additional protections such as multi-factor authentication.</li>
+        </ul>
+      </section>
+
+      <section class="report-section">
+        <h2>5. Assessment Summary</h2>
+        <div class="finding-note">
+          <p><strong>Assessment:</strong> Authentication Weaknesses</p>
+          <p><strong>Confirmed:</strong> Username Enumeration</p>
+          <p><strong>Planned testing:</strong> Password Brute-Force Testing</p>
+          <p><strong>Application:</strong> Probe Shop</p>
+        </div>
+      </section>
+
+      <div class="report-actions">
+        <a class="report-button"
+           href="https://authentication-security-academy.pages.dev/"
+           target="_blank"
+           rel="noopener noreferrer">
+          Launch Probe Shop
+        </a>
+        <a class="report-button secondary" href="index.html">
+          Back to Vulnerability Library
+        </a>
+      </div>
+
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Security Assessment and Penetration Testing Academy</p>
+      <p>Tech4Youth Advanced ICT Skills Training Programme · Cybersecurity · STREAM 1 · COHORT 1 · 2026</p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>
