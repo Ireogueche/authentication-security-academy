@@ -130,14 +130,14 @@
           <article class="vulnerability-card">
             <div class="card-number">01</div>
 
-            <h3>Authentication Security</h3>
+            <h3>Authentication Weaknesses</h3>
 
             <p>
-              Examination of authentication mechanisms and weaknesses
-              that could affect the security of user accounts.
+              Assessment of username enumeration and controlled
+              password brute-force testing.
             </p>
 
-            <a href="vulnerabilities/index.html">
+            <a href="vulnerabilities/authentication-weaknesses.html">
               View Assessment →
             </a>
           </article>
@@ -146,14 +146,14 @@
           <article class="vulnerability-card">
             <div class="card-number">02</div>
 
-            <h3>Access Control</h3>
+            <h3>Broken Access Control (IDOR)</h3>
 
             <p>
-              Assessment of how applications restrict access to
-              resources and protect user-specific information.
+              Examination of unauthorised access to another user's
+              order information through insecure object references.
             </p>
 
-            <a href="vulnerabilities/index.html">
+            <a href="vulnerabilities/idor.html">
               View Assessment →
             </a>
           </article>
@@ -162,14 +162,14 @@
           <article class="vulnerability-card">
             <div class="card-number">03</div>
 
-            <h3>Session Management</h3>
+            <h3>Sensitive Information Disclosure</h3>
 
             <p>
-              Examination of how application sessions are created,
-              maintained, protected, and terminated.
+              Assessment of sensitive customer information exposed
+              through the application's public reviews API.
             </p>
 
-            <a href="vulnerabilities/index.html">
+            <a href="vulnerabilities/information-disclosure.html">
               View Assessment →
             </a>
           </article>
@@ -178,14 +178,14 @@
           <article class="vulnerability-card">
             <div class="card-number">04</div>
 
-            <h3>Input Validation</h3>
+            <h3>Rate Limiting Race Condition</h3>
 
             <p>
-              Assessment of how applications handle and validate
-              user-supplied input to prevent security weaknesses.
+              Examination of concurrent login requests that bypass
+              the intended failed-login attempt threshold.
             </p>
 
-            <a href="vulnerabilities/index.html">
+            <a href="vulnerabilities/rate-limiting-race-condition.html">
               View Assessment →
             </a>
           </article>
@@ -211,10 +211,10 @@
           <div>
             <p class="eyebrow">PRACTICAL TESTING ENVIRONMENT</p>
 
-            <h2>Meet Probe</h2>
+            <h2>Meet Probe Shop</h2>
 
             <p>
-              Probe is a deliberately vulnerable web application
+              Probe Shop is a deliberately vulnerable web application
               developed as the practical testing environment for
               this project.
 
@@ -223,13 +223,35 @@
               authorised security testing.
             </p>
 
-            <a href="#" class="btn btn-primary" id="probeLink">
-              Launch Probe Lab
+            <a
+              href="https://authentication-security-academy.pages.dev/"
+              class="btn btn-primary"
+              id="probeLink"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Launch Probe Shop
             </a>
           </div>
 
           <div class="probe-note">
-            <div class="probe-icon">⌘</div>
+            <div class="probe-icon" aria-hidden="true">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="36"
+                height="36"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+
             <h3>Hands-on Security Testing</h3>
 
             <p>
@@ -237,7 +259,7 @@
               weaknesses in a controlled web application.
             </p>
 
-            <span class="status">Coming Soon</span>
+            <span class="status">Live Testing Environment</span>
           </div>
 
         </div>
