@@ -1,3 +1,4 @@
+
 /* Main stylesheet for the Security Assessment and Penetration Testing Academy */
 
 /* ==============================
@@ -52,7 +53,8 @@ a {
    HEADER AND NAVIGATION
 ================================= */
 
-.header {
+.header,
+.navbar {
   background: var(--white);
   border-bottom: 1px solid var(--border);
   position: sticky;
@@ -60,19 +62,23 @@ a {
   z-index: 100;
 }
 
-.nav-container {
+.nav-container,
+.navbar > .container {
   min-height: 75px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 24px;
 }
 
-.brand {
+.brand,
+.logo {
   display: flex;
   align-items: center;
   gap: 12px;
   font-weight: 700;
   color: var(--navy);
+  flex-shrink: 0;
 }
 
 .brand-icon {
@@ -87,8 +93,14 @@ a {
   font-size: 20px;
 }
 
-.brand-name {
+.brand-name,
+.logo {
   font-size: 16px;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
 }
 
 .nav-links {
@@ -105,7 +117,8 @@ a {
 }
 
 .nav-links a:hover,
-.nav-links a.active {
+.nav-links a.active,
+.nav-links a[aria-current="page"] {
   color: var(--blue);
 }
 
@@ -116,6 +129,15 @@ a {
   color: var(--navy);
   font-size: 25px;
   cursor: pointer;
+}
+
+.nav-links a:focus-visible,
+.brand:focus-visible,
+.logo:focus-visible,
+.menu-toggle:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 3px;
 }
 
 
@@ -496,6 +518,33 @@ a {
     display: flex;
   }
 
+  /* Report pages have a simple navigation without a menu toggle. */
+  .navbar > .container {
+    min-height: auto;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .site-nav {
+    width: 100%;
+  }
+
+  .site-nav .nav-links {
+    display: flex;
+    position: static;
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 22px;
+  }
+
   .hero {
     padding: 70px 0;
   }
@@ -556,4 +605,18 @@ a {
     line-height: 1.3;
   }
 
+  .site-nav .nav-links {
+    gap: 10px 16px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
