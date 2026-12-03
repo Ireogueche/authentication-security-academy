@@ -1,395 +1,385 @@
-<!-- Vulnerability directory for the Security Assessment and Penetration Testing Academy -->
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Explore practical web application security assessments conducted in the Security Assessment and Penetration Testing Academy.">
-
-  <title>Vulnerability Library | Security Assessment Academy</title>
+  <meta name="description" content="Explore the security assessments conducted as part of the Security Assessment and Penetration Testing Academy capstone project.">
+  <title>Vulnerability Library | Security Assessment and Penetration Testing Academy</title>
 
   <link rel="stylesheet" href="../css/style.css">
 
   <style>
     .library-hero {
-      background: var(--paper);
-      padding: 75px 0;
+      padding: 76px 20px 58px;
+      background: #edf3f9;
+      text-align: center;
+    }
+
+    .library-hero .eyebrow {
+      margin-bottom: 14px;
+      color: #2563a6;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
     }
 
     .library-hero h1 {
-      color: var(--navy);
-      font-size: clamp(32px, 5vw, 46px);
-      line-height: 1.2;
-      margin-bottom: 18px;
+      max-width: 760px;
+      margin: 0 auto 18px;
+      color: #142b49;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.15;
     }
 
-    .library-description {
-      max-width: 750px;
-      color: var(--muted);
-      font-size: 16px;
+    .library-hero p {
+      max-width: 650px;
+      margin: 0 auto;
+      color: #68778a;
+      font-size: 1.05rem;
+      line-height: 1.8;
     }
 
-    .library-section {
-      padding: 75px 0;
+    .library-content {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 64px 24px 80px;
+    }
+
+    .library-heading {
+      margin-bottom: 28px;
+    }
+
+    .library-heading h2 {
+      margin: 0 0 10px;
+      color: #142b49;
+      font-size: 1.7rem;
+    }
+
+    .library-heading p {
+      max-width: 650px;
+      margin: 0;
+      color: #68778a;
+      line-height: 1.7;
     }
 
     .assessment-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
     }
 
     .assessment-card {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 30px;
       display: flex;
       flex-direction: column;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      min-height: 250px;
+      padding: 28px;
+      border: 1px solid #e1e8f0;
+      border-radius: 14px;
+      background: #fff;
+      transition: transform 180ms ease, box-shadow 180ms ease,
+        border-color 180ms ease;
     }
 
     .assessment-card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(20, 43, 73, 0.08);
+      border-color: #c4d6e9;
+      box-shadow: 0 12px 28px rgba(20, 43, 73, 0.08);
+    }
+
+    .assessment-card:focus-within {
+      outline: 3px solid #2563a6;
+      outline-offset: 4px;
     }
 
     .assessment-number {
-      color: var(--blue);
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      background: #edf3f9;
+      color: #2563a6;
+      font-size: 0.9rem;
+      font-weight: 700;
     }
 
-    .assessment-card h2 {
-      color: var(--navy);
-      font-size: 21px;
-      line-height: 1.35;
-      margin-bottom: 13px;
+    .assessment-card h3 {
+      margin: 0 0 12px;
+      color: #142b49;
+      font-size: 1.25rem;
+      line-height: 1.4;
     }
 
     .assessment-card p {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 22px;
+      margin: 0 0 20px;
+      color: #68778a;
+      font-size: 0.96rem;
+      line-height: 1.7;
     }
 
     .assessment-topics {
-      list-style: none;
-      border-top: 1px solid var(--border);
-      padding-top: 15px;
-      margin-top: auto;
-      margin-bottom: 22px;
-    }
-
-    .assessment-topics li {
-      color: var(--text);
-      font-size: 13px;
-      padding: 5px 0;
-    }
-
-    .assessment-topics li::before {
-      content: "•";
-      color: var(--blue);
-      font-weight: 800;
-      margin-right: 9px;
+      margin: 0 0 24px;
+      padding-left: 19px;
+      color: #526174;
+      font-size: 0.9rem;
+      line-height: 1.8;
     }
 
     .assessment-link {
-      color: var(--blue);
-      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      margin-top: auto;
+      color: #2563a6;
       font-weight: 700;
-      align-self: flex-start;
+      text-decoration: none;
     }
 
     .assessment-link:hover {
+      color: #142b49;
       text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .assessment-link:focus-visible,
+    .lab-link:focus-visible,
+    .site-nav a:focus-visible {
+      outline: 3px solid #2563a6;
+      outline-offset: 4px;
+      border-radius: 4px;
     }
 
     .lab-banner {
-      background: var(--pale-blue);
-      border-radius: 10px;
-      padding: 35px;
-      margin-top: 55px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 25px;
+      gap: 28px;
+      margin-top: 54px;
+      padding: 34px;
+      border-radius: 14px;
+      background: #142b49;
+      color: #fff;
     }
 
     .lab-banner h2 {
-      color: var(--navy);
-      font-size: 23px;
-      margin-bottom: 8px;
+      margin: 0 0 10px;
+      font-size: 1.5rem;
     }
 
     .lab-banner p {
-      color: var(--muted);
-      font-size: 14px;
-      max-width: 600px;
+      max-width: 620px;
+      margin: 0;
+      color: #d5dfeb;
+      line-height: 1.7;
     }
 
-    @media (max-width: 768px) {
+    .lab-link {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      background: #fff;
+      color: #142b49;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 180ms ease, transform 180ms ease;
+    }
+
+    .lab-link:hover {
+      transform: translateY(-2px);
+      background: #edf3f9;
+    }
+
+    @media (max-width: 700px) {
+      .library-hero {
+        padding: 58px 20px 44px;
+      }
+
+      .library-content {
+        padding: 46px 18px 60px;
+      }
+
       .assessment-grid {
         grid-template-columns: 1fr;
       }
 
+      .assessment-card {
+        min-height: auto;
+        padding: 24px;
+      }
+
       .lab-banner {
-        flex-direction: column;
         align-items: flex-start;
+        flex-direction: column;
+        padding: 26px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
       }
     }
   </style>
 </head>
 
 <body>
-
-  <!-- Header -->
-  <header class="header">
-    <div class="container nav-container">
-
-      <a href="../index.html" class="brand">
-        <span class="brand-icon">S</span>
-        <span class="brand-name">Security Assessment Academy</span>
+  <header class="navbar">
+    <div class="container">
+      <a class="logo" href="../index.html">
+        Security Assessment Academy
       </a>
 
-      <button
-        class="menu-toggle"
-        id="menuToggle"
-        aria-label="Toggle navigation"
-        aria-expanded="false"
-      >
-        ☰
-      </button>
-
-      <nav class="nav-links" id="navLinks">
-        <a href="../index.html">Home</a>
-        <a href="index.html" class="active">Vulnerabilities</a>
-        <a href="https://authentication-security-academy.pages.dev/">Probe Lab</a>
-        <a href="../index.html#about">About</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <div class="nav-links">
+          <a href="../index.html">Home</a>
+          <a href="index.html" aria-current="page">Vulnerabilities</a>
+          <a href="https://authentication-security-academy.pages.dev/" target="_blank" rel="noopener noreferrer">Probe Shop</a>
+          <a href="../index.html#about">About</a>
+        </div>
       </nav>
-
     </div>
   </header>
 
-
   <main>
-
-    <!-- Page Introduction -->
     <section class="library-hero">
-      <div class="container">
-
-        <p class="eyebrow">SECURITY ASSESSMENT</p>
-
-        <h1>Vulnerability Library</h1>
-
-        <p class="library-description">
-          Explore the security vulnerabilities identified and
-          investigated during the practical assessment of Probe Shop.
-          Each assessment examines how a weakness occurs, how it can
-          be identified, its potential impact, and recommended
-          remediation measures.
-        </p>
-
-      </div>
+      <p class="eyebrow">Security Assessments</p>
+      <h1>Vulnerability Library</h1>
+      <p>
+        Explore the security weaknesses identified during the assessment
+        of Probe Shop. Each report explains the vulnerability, how it was
+        tested, the evidence observed, its potential impact and recommended
+        remediation.
+      </p>
     </section>
 
+    <section class="library-content" aria-labelledby="assessment-heading">
+      <div class="library-heading">
+        <h2 id="assessment-heading">Assessment Reports</h2>
+        <p>
+          Select an assessment to explore its findings and practical
+          demonstrations.
+        </p>
+      </div>
 
-    <!-- Assessment Library -->
-    <section class="library-section">
-      <div class="container">
+      <div class="assessment-grid">
 
-        <div class="section-heading">
-          <p class="eyebrow">ASSESSMENT FINDINGS</p>
-          <h2>Explore the Assessments</h2>
-
+        <article class="assessment-card">
+          <span class="assessment-number" aria-hidden="true">01</span>
+          <h3>Authentication Weaknesses</h3>
           <p>
-            Select an assessment to explore its technical explanation,
-            testing methodology, supporting evidence, and remediation.
+            Examine weaknesses in the login process and how differences
+            in authentication responses can reveal information about
+            registered accounts.
+          </p>
+          <ul class="assessment-topics">
+            <li>Username Enumeration</li>
+            <li>Authentication and password-guessing testing</li>
+          </ul>
+          <a class="assessment-link" href="authentication-weaknesses.html">
+            Explore assessment <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="assessment-card">
+          <span class="assessment-number" aria-hidden="true">02</span>
+          <h3>Broken Access Control</h3>
+          <p>
+            Explore how an authenticated user can access another
+            customer's order information by manipulating an order
+            identifier.
+          </p>
+          <ul class="assessment-topics">
+            <li>Insecure Direct Object Reference (IDOR)</li>
+            <li>Missing resource ownership verification</li>
+          </ul>
+          <a class="assessment-link" href="idor.html">
+            Explore assessment <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="assessment-card">
+          <span class="assessment-number" aria-hidden="true">03</span>
+          <h3>Sensitive Information Disclosure</h3>
+          <p>
+            Investigate how an API response can expose customer
+            information that should not be publicly accessible.
+          </p>
+          <ul class="assessment-topics">
+            <li>Excessive Data Exposure</li>
+            <li>Unauthenticated customer email disclosure</li>
+          </ul>
+          <a class="assessment-link" href="information-disclosure.html">
+            Explore assessment <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="assessment-card">
+          <span class="assessment-number" aria-hidden="true">04</span>
+          <h3>Rate Limiting Race Condition</h3>
+          <p>
+            Examine how concurrent login requests can exploit a
+            non-atomic rate-limiting process and exceed the intended
+            attempt threshold.
+          </p>
+          <ul class="assessment-topics">
+            <li>Race Conditions and Concurrency</li>
+            <li>Non-atomic rate-limit enforcement</li>
+          </ul>
+          <a class="assessment-link" href="rate-limiting-race-condition.html">
+            Explore assessment <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+      </div>
+
+      <section class="lab-banner" aria-labelledby="lab-heading">
+        <div>
+          <h2 id="lab-heading">Ready to explore the practical environment?</h2>
+          <p>
+            Visit Probe Shop to interact with the application used for
+            these security assessments and follow the practical testing
+            demonstrations.
           </p>
         </div>
 
-
-        <div class="assessment-grid">
-
-          <!-- Authentication -->
-          <article class="assessment-card">
-
-            <div class="assessment-number">01</div>
-
-            <h2>Authentication Weaknesses</h2>
-
-            <p>
-              Examination of weaknesses in the login process that
-              could help an attacker identify valid accounts and
-              attempt to gain unauthorised access.
-            </p>
-
-            <ul class="assessment-topics">
-              <li>Username Enumeration</li>
-              <li>Password Brute-Force Testing</li>
-            </ul>
-
-            <a
-              href="authentication-weaknesses.html"
-              class="assessment-link"
-            >
-              Explore Assessment →
-            </a>
-
-          </article>
-
-
-          <!-- Access Control -->
-          <article class="assessment-card">
-
-            <div class="assessment-number">02</div>
-
-            <h2>Broken Access Control</h2>
-
-            <p>
-              Examination of how weaknesses in access control
-              enforcement can allow authenticated users to access
-              resources belonging to other users.
-            </p>
-
-            <ul class="assessment-topics">
-              <li>Insecure Direct Object Reference (IDOR)</li>
-              <li>Unauthorised Access to User Orders</li>
-            </ul>
-
-            <a
-              href="idor.html"
-              class="assessment-link"
-            >
-              Explore Assessment →
-            </a>
-
-          </article>
-
-
-          <!-- Information Disclosure -->
-          <article class="assessment-card">
-
-            <div class="assessment-number">03</div>
-
-            <h2>Sensitive Information Disclosure</h2>
-
-            <p>
-              Investigation of information unintentionally exposed
-              through application responses and publicly accessible
-              endpoints.
-            </p>
-
-            <ul class="assessment-topics">
-              <li>Excessive Data Exposure</li>
-              <li>Customer Email Disclosure</li>
-            </ul>
-
-            <a
-              href="information-disclosure.html"
-              class="assessment-link"
-            >
-              Explore Assessment →
-            </a>
-
-          </article>
-
-
-          <!-- Race Condition -->
-          <article class="assessment-card">
-
-            <div class="assessment-number">04</div>
-
-            <h2>Rate Limiting Race Condition</h2>
-
-            <p>
-              Investigation of how concurrent login requests can
-              exploit a non-atomic rate-limiting process and bypass
-              the intended authentication restriction.
-            </p>
-
-            <ul class="assessment-topics">
-              <li>Concurrent Requests</li>
-              <li>Non-Atomic Operations</li>
-              <li>Rate-Limit Bypass</li>
-            </ul>
-
-            <a
-              href="rate-limiting-race-condition.html"
-              class="assessment-link"
-            >
-              Explore Assessment →
-            </a>
-
-          </article>
-
-        </div>
-
-
-        <!-- Probe Lab -->
-        <div class="lab-banner">
-
-          <div>
-            <p class="eyebrow">PRACTICAL ENVIRONMENT</p>
-
-            <h2>Ready to explore the vulnerabilities?</h2>
-
-            <p>
-              Visit Probe Shop, the deliberately vulnerable
-              e-commerce application developed for practical
-              security testing and demonstration.
-            </p>
-          </div>
-
-          <a
-            href="https://authentication-security-academy.pages.dev/"
-            class="btn btn-primary"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Launch Probe Lab
-          </a>
-
-        </div>
-
-      </div>
+        <a
+          class="lab-link"
+          href="https://authentication-security-academy.pages.dev/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Launch Probe Shop <span aria-hidden="true">→</span>
+        </a>
+      </section>
     </section>
-
   </main>
 
-
-  <!-- Footer -->
   <footer class="footer">
     <div class="container">
-
-      <p class="footer-title">
+      <p>
         Security Assessment and Penetration Testing Academy
       </p>
-
       <p>
-        Divinegift Ireogueche's Cybersecurity Capstone Project
+        Tech4Youth Advanced ICT Skills Training Programme ·
+        Cybersecurity · STREAM 1 · COHORT 1 · 2026
       </p>
-
-      <p>
-        Tech4Youth Advanced ICT Skills Training Programme
-      </p>
-
-      <p>
-        STREAM 1 · COHORT 1 · 2026
-      </p>
-
-      <p class="copyright">
-        © 2026 Security Assessment and Penetration Testing Academy.
-      </p>
-
     </div>
   </footer>
 
-
   <script src="../js/main.js"></script>
-  <script src="../js/session.js"></script>
-
 </body>
 </html>
