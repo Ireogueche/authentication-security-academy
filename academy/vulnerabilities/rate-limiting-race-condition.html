@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Assessment of a race condition in Probe Shop's login rate-limiting mechanism.">
+  <title>Rate Limiting Race Condition | Security Assessment Academy</title>
+  <link rel="stylesheet" href="../css/style.css">
+
+  <style>
+    .report-hero {
+      padding: 64px 20px;
+      background: #edf3f9;
+    }
+
+    .report-hero .container,
+    .report-content {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      color: #2563a6;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .report-hero h1 {
+      margin: 14px 0;
+      color: #142b49;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.2;
+    }
+
+    .report-hero p,
+    .report-content p {
+      color: #68778a;
+      line-height: 1.8;
+    }
+
+    .report-content {
+      padding: 48px 24px 76px;
+    }
+
+    .report-section {
+      margin-bottom: 38px;
+    }
+
+    .report-section h2 {
+      margin-bottom: 12px;
+      color: #142b49;
+      font-size: 1.45rem;
+    }
+
+    .report-section ul,
+    .report-section ol {
+      padding-left: 22px;
+      color: #526174;
+      line-height: 1.9;
+    }
+
+    .finding-note {
+      margin: 22px 0;
+      padding: 20px;
+      border-left: 4px solid #2563a6;
+      border-radius: 6px;
+      background: #edf3f9;
+    }
+
+    .finding-note p {
+      margin: 0;
+    }
+
+    .code-example {
+      overflow-x: auto;
+      padding: 18px;
+      border-radius: 8px;
+      background: #f3f5f8;
+      color: #142b49;
+      font-family: monospace;
+      font-size: .9rem;
+    }
+
+    .evidence-placeholder {
+      padding: 24px;
+      border: 1px dashed #aebdcd;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .evidence-placeholder p {
+      margin: 0;
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 36px;
+    }
+
+    .report-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 12px 20px;
+      border: 1px solid #2563a6;
+      border-radius: 8px;
+      background: #2563a6;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .report-button.secondary {
+      background: #fff;
+      color: #2563a6;
+    }
+
+    .report-button:hover {
+      opacity: .88;
+    }
+
+    .report-button:focus-visible {
+      outline: 3px solid #2563a6;
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .report-hero {
+        padding: 48px 20px;
+      }
+
+      .report-content {
+        padding: 36px 20px 56px;
+      }
+
+      .report-actions {
+        flex-direction: column;
+      }
+
+      .report-button {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="container">
+      <a class="logo" href="../index.html">Security Assessment Academy</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <div class="nav-links">
+          <a href="../index.html">Home</a>
+          <a href="index.html" aria-current="page">Vulnerabilities</a>
+          <a href="https://authentication-security-academy.pages.dev/" target="_blank" rel="noopener noreferrer">Probe Shop</a>
+          <a href="../index.html#about">About</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="report-hero">
+      <div class="container">
+        <p class="eyebrow">Assessment 04 · Authentication Security</p>
+        <h1>Rate Limiting Race Condition</h1>
+        <p>
+          This assessment investigates how concurrent login requests
+          can bypass an intended rate limit when the application's
+          check-and-record process is not atomic.
+        </p>
+      </div>
+    </section>
+
+    <article class="report-content">
+
+      <section class="report-section">
+        <h2>1. Understanding the Vulnerability</h2>
+        <p>
+          Rate limiting restricts how frequently a user or client can
+          perform an action within a defined period. It is commonly
+          used to reduce automated abuse of login endpoints.
+        </p>
+        <p>
+          A race condition occurs when multiple operations execute
+          concurrently and their timing produces an unintended result.
+          In a rate limiter, this can happen when several requests
+          check the attempt count before any of them records a new
+          failed attempt.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>2. Where It Was Found</h2>
+        <p>
+          The issue was identified in the Probe Shop customer login
+          endpoint:
+        </p>
+        <div class="code-example">
+          POST /api/auth/login
+        </div>
+        <p>
+          The application is intended to enforce a maximum of five
+          failed login attempts within a 120-second observation
+          window for the same email address and IP address.
+        </p>
+        <p>
+          However, the implementation checks the existing attempt
+          count and records a new failure in separate operations.
+          These operations are not performed atomically.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>3. Testing Methodology</h2>
+        <p>
+          Burp Suite was used to examine the behaviour of the login
+          rate limiter under concurrent requests in the controlled
+          Probe Shop environment.
+        </p>
+        <ol>
+          <li>Submit failed login requests until four attempts have been recorded.</li>
+          <li>Prepare additional login requests using the same test email and client IP.</li>
+          <li>Send four requests concurrently using Burp Suite.</li>
+          <li>Repeat the concurrent test.</li>
+          <li>Inspect the responses and verify the recorded attempts in the D1 database.</li>
+          <li>Submit another failed request and observe the rate-limit response.</li>
+        </ol>
+      </section>
+
+      <section class="report-section">
+        <h2>4. Evidence and Observation</h2>
+        <p>
+          During testing, eight concurrent failed login requests
+          received ordinary incorrect-password responses instead
+          of being blocked by the intended five-attempt threshold.
+        </p>
+        <p>
+          A subsequent request was rejected with HTTP 429,
+          indicating that the rate limit was eventually enforced.
+        </p>
+
+        <div class="finding-note">
+          <p>
+            <strong>Confirmed result:</strong> Eight failed login
+            attempts were recorded within approximately eight seconds,
+            despite the intended threshold of five attempts within
+            120 seconds.
+          </p>
+        </div>
+
+        <div class="code-example">
+          Intended threshold: 5 failed attempts<br>
+          Concurrent requests accepted: 8<br>
+          Observation window: Approximately 8 seconds<br>
+          Subsequent response: HTTP 429 Too Many Requests
+        </div>
+
+        <div class="evidence-placeholder">
+          <p><strong>Burp Suite evidence to be inserted here.</strong></p>
+          <p>
+            Add your actual screenshots showing the concurrent
+            requests and their responses. Include the D1 query
+            result confirming the recorded attempts.
+          </p>
+        </div>
+      </section>
+
+      <section class="report-section">
+        <h2>5. Why It Happens</h2>
+        <p>
+          The rate limiter follows two separate operations:
+        </p>
+        <ol>
+          <li>Check how many failed attempts currently exist.</li>
+          <li>Record the new failed attempt.</li>
+        </ol>
+        <p>
+          When several requests arrive at nearly the same time,
+          they can all read the same previous attempt count before
+          any of them inserts its new record.
+        </p>
+        <p>
+          Each request may therefore pass the check independently,
+          allowing the total number of attempts to exceed the
+          intended threshold.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>6. Security Impact</h2>
+        <p>
+          An attacker may be able to submit more password guesses
+          than the application intends to permit by sending requests
+          concurrently.
+        </p>
+        <ul>
+          <li>Weakens protection against automated password guessing.</li>
+          <li>Allows the configured attempt threshold to be exceeded.</li>
+          <li>Reduces the effectiveness of the login rate limiter.</li>
+        </ul>
+        <p>
+          This finding demonstrates a weakness in rate-limit
+          enforcement. It does not by itself establish that an
+          account has been compromised.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>7. Recommended Remediation</h2>
+        <p>
+          The attempt-count check and recording operation should
+          be implemented as one atomic operation so concurrent
+          requests cannot independently pass using the same
+          outdated count.
+        </p>
+        <ul>
+          <li>Use atomic database operations or transactions.</li>
+          <li>Ensure concurrent requests cannot exceed the configured threshold.</li>
+          <li>Apply consistent rate limiting across relevant login requests.</li>
+          <li>Test the implementation under concurrent load.</li>
+        </ul>
+      </section>
+
+      <section class="report-section">
+        <h2>8. Assessment Summary</h2>
+        <div class="finding-note">
+          <p><strong>Finding:</strong> Rate Limiting Race Condition</p>
+          <p><strong>Location:</strong> POST /api/auth/login</p>
+          <p><strong>Configured threshold:</strong> 5 failed attempts</p>
+          <p><strong>Observation window:</strong> 120 seconds</p>
+          <p><strong>Observed concurrent failures:</strong> 8</p>
+          <p><strong>Result:</strong> Confirmed</p>
+        </div>
+      </section>
+
+      <div class="report-actions">
+        <a class="report-button"
+           href="https://authentication-security-academy.pages.dev/"
+           target="_blank"
+           rel="noopener noreferrer">
+          Launch Probe Shop
+        </a>
+        <a class="report-button secondary" href="index.html">
+          Back to Vulnerability Library
+        </a>
+      </div>
+
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Security Assessment and Penetration Testing Academy</p>
+      <p>Tech4Youth Advanced ICT Skills Training Programme · Cybersecurity · STREAM 1 · COHORT 1 · 2026</p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>
