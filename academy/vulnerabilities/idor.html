@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Assessment of an Insecure Direct Object Reference vulnerability in Probe Shop.">
+  <title>Broken Access Control | Security Assessment Academy</title>
+  <link rel="stylesheet" href="../css/style.css">
+
+  <style>
+    .report-hero {
+      padding: 64px 20px;
+      background: #edf3f9;
+    }
+
+    .report-hero .container,
+    .report-content {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      color: #2563a6;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .report-hero h1 {
+      margin: 14px 0;
+      color: #142b49;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.2;
+    }
+
+    .report-hero p,
+    .report-content p {
+      color: #68778a;
+      line-height: 1.8;
+    }
+
+    .report-content {
+      padding: 48px 24px 76px;
+    }
+
+    .report-section {
+      margin-bottom: 38px;
+    }
+
+    .report-section h2 {
+      margin-bottom: 12px;
+      color: #142b49;
+      font-size: 1.45rem;
+    }
+
+    .report-section ul {
+      padding-left: 22px;
+      color: #526174;
+      line-height: 1.9;
+    }
+
+    .finding-note {
+      margin: 22px 0;
+      padding: 20px;
+      border-left: 4px solid #2563a6;
+      border-radius: 6px;
+      background: #edf3f9;
+    }
+
+    .finding-note p {
+      margin: 0;
+    }
+
+    .code-example {
+      overflow-x: auto;
+      padding: 18px;
+      border-radius: 8px;
+      background: #f3f5f8;
+      color: #142b49;
+      font-family: monospace;
+      font-size: .9rem;
+    }
+
+    .evidence-placeholder {
+      padding: 24px;
+      border: 1px dashed #aebdcd;
+      border-radius: 10px;
+      background: #f8fafc;
+      text-align: center;
+    }
+
+    .evidence-placeholder p {
+      margin: 0;
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 36px;
+    }
+
+    .report-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 12px 20px;
+      border: 1px solid #2563a6;
+      border-radius: 8px;
+      background: #2563a6;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .report-button.secondary {
+      background: #fff;
+      color: #2563a6;
+    }
+
+    .report-button:hover {
+      opacity: .88;
+    }
+
+    .report-button:focus-visible {
+      outline: 3px solid #2563a6;
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .report-hero {
+        padding: 48px 20px;
+      }
+
+      .report-content {
+        padding: 36px 20px 56px;
+      }
+
+      .report-actions {
+        flex-direction: column;
+      }
+
+      .report-button {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="container">
+      <a class="logo" href="../index.html">Security Assessment Academy</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <div class="nav-links">
+          <a href="../index.html">Home</a>
+          <a href="index.html" aria-current="page">Vulnerabilities</a>
+          <a href="https://authentication-security-academy.pages.dev/" target="_blank" rel="noopener noreferrer">Probe Shop</a>
+          <a href="../index.html#about">About</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="report-hero">
+      <div class="container">
+        <p class="eyebrow">Assessment 02 · Access Control</p>
+        <h1>Broken Access Control</h1>
+        <p>
+          This assessment examines an Insecure Direct Object Reference
+          (IDOR) in Probe Shop that allows one authenticated customer
+          to retrieve another customer's order information.
+        </p>
+      </div>
+    </section>
+
+    <article class="report-content">
+
+      <section class="report-section">
+        <h2>1. Understanding the Vulnerability</h2>
+        <p>
+          Broken Access Control occurs when an application fails to
+          properly enforce what an authenticated user is allowed to
+          access or modify.
+        </p>
+        <p>
+          An Insecure Direct Object Reference is a form of this weakness.
+          It occurs when an application uses an identifier supplied by
+          the user to retrieve a resource without verifying that the
+          user is authorised to access it.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>2. Where It Was Found</h2>
+        <p>
+          The issue was identified in the Probe Shop orders API.
+          The endpoint accepts an order identifier and returns the
+          corresponding order details to an authenticated customer.
+        </p>
+        <div class="code-example">
+          GET /api/orders?id=ORDER_ID
+        </div>
+        <p>
+          The vulnerable implementation checks that a customer is
+          authenticated but does not adequately verify that the
+          requested order belongs to that customer.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>3. Testing Methodology</h2>
+        <p>
+          The assessment used two synthetic customer accounts and
+          orders created within the controlled Probe Shop environment.
+        </p>
+        <ul>
+          <li>Sign in using Customer A's test account.</li>
+          <li>Capture a request for Customer A's order.</li>
+          <li>Inspect the request using Burp Suite.</li>
+          <li>Replace the order identifier with Customer B's order ID.</li>
+          <li>Send the modified request and inspect the response.</li>
+        </ul>
+      </section>
+
+      <section class="report-section">
+        <h2>4. Evidence and Observation</h2>
+        <p>
+          The modified request returned another customer's order
+          information, including shipping details and order items.
+          This confirmed that authentication was enforced, but
+          ownership verification was missing.
+        </p>
+        <div class="finding-note">
+          <p>
+            <strong>Confirmed result:</strong> Customer A was able to
+            retrieve Customer B's order using the order identifier.
+          </p>
+        </div>
+        <div class="evidence-placeholder">
+          <p>
+            <strong>Burp Suite evidence to be inserted here.</strong>
+          </p>
+          <p>
+            Add your actual screenshots showing the modified request
+            and the response containing the other customer's order.
+          </p>
+        </div>
+      </section>
+
+      <section class="report-section">
+        <h2>5. Security Impact</h2>
+        <p>
+          An attacker with a valid customer account could potentially
+          access other customers' order records by obtaining or
+          guessing their order identifiers.
+        </p>
+        <ul>
+          <li>Unauthorised access to order history.</li>
+          <li>Exposure of customer shipping information.</li>
+          <li>Loss of customer privacy and trust.</li>
+        </ul>
+      </section>
+
+      <section class="report-section">
+        <h2>6. Recommended Remediation</h2>
+        <p>
+          The application should verify resource ownership on the
+          server for every request involving customer-specific data.
+          Authentication alone is not sufficient.
+        </p>
+        <p>
+          The order query should include both the requested order ID
+          and the authenticated customer's ID. If the order does not
+          belong to that customer, the application should deny access.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>7. Assessment Summary</h2>
+        <div class="finding-note">
+          <p><strong>Finding:</strong> Insecure Direct Object Reference (IDOR)</p>
+          <p><strong>Location:</strong> Probe Shop orders API</p>
+          <p><strong>Authentication:</strong> Required</p>
+          <p><strong>Ownership verification:</strong> Missing</p>
+          <p><strong>Result:</strong> Confirmed</p>
+        </div>
+      </section>
+
+      <div class="report-actions">
+        <a class="report-button"
+           href="https://authentication-security-academy.pages.dev/"
+           target="_blank"
+           rel="noopener noreferrer">
+          Launch Probe Shop
+        </a>
+        <a class="report-button secondary" href="index.html">
+          Back to Vulnerability Library
+        </a>
+      </div>
+
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Security Assessment and Penetration Testing Academy</p>
+      <p>Tech4Youth Advanced ICT Skills Training Programme · Cybersecurity · STREAM 1 · COHORT 1 · 2026</p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>
