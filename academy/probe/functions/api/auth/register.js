@@ -1,7 +1,8 @@
+
 import {
   hashPassword,
   createSession,
-  deleteCurrentSession // CHANGE 1: added import
+  deleteCurrentSession
 } from "../../_utils/auth.js";
 
 export async function onRequestPost({ request, env }) {
@@ -36,11 +37,14 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    if (password.length < 10 || password.length > 128) {
+    // INTENTIONAL LAB WEAKNESS:
+    // Short passwords are accepted.
+    // No complexity or common-password screening is performed.
+    if (password.length < 4 || password.length > 128) {
       return Response.json(
         {
           success: false,
-          message: "Password must contain between 10 and 128 characters."
+          message: "Password must contain between 4 and 128 characters."
         },
         { status: 400 }
       );
@@ -73,7 +77,7 @@ export async function onRequestPost({ request, env }) {
 
     const customerId = result.meta.last_row_id;
 
-    await deleteCurrentSession(request, env); // CHANGE 2: end any existing session first
+    await deleteCurrentSession(request, env);
 
     const session = await createSession(env, customerId);
 
@@ -95,12 +99,15 @@ export async function onRequestPost({ request, env }) {
       }
     );
   } catch (error) {
-    console.error("REGISTER ERROR:", error && error.stack ? error.stack : error);
+    console.error(
+      "REGISTER ERROR:",
+      error && error.stack ? error.stack : error
+    );
+
     return Response.json(
       {
         success: false,
         message: "Unable to create your account."
-        // CHANGE 3: debug line removed
       },
       { status: 500 }
     );
