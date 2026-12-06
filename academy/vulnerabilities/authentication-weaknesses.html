@@ -296,11 +296,6 @@
           </p>
         </div>
 
-        <figure class="evidence-figure" style="margin:24px 0;">
-          <img src="../assets/evidence/authentication/01-sniper-results.jpg" alt="Burp Suite Intruder Sniper results showing two rejected passwords, one successful login and one request error." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
-          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Controlled four-payload Sniper test: two HTTP 401 responses, one HTTP 200 response for the known test password, and one request error.</figcaption>
-        </figure>
-
         <h3>Security Impact</h3>
         <ul>
           <li>Attackers can identify valid customer accounts.</li>
@@ -358,23 +353,17 @@
             1 request error with no HTTP status.
           </p>
         </div>
-        <div class="evidence-placeholder">
-          <p><strong>Selected evidence: source image 66.</strong></p>
-          <p>
-            The Intruder results show two HTTP 401 responses, one
-            HTTP 200 response for the known test password, and one
-            request error with no HTTP status. The image file still
-            needs to be added to the repository before it can be
-            displayed here.
-          </p>
-        </div>
+        <figure class="evidence-figure" style="margin:24px 0;">
+          <img src="../assets/evidence/authentication/01-sniper-results.jpg" alt="Burp Suite Intruder Sniper results showing two rejected passwords, one successful login and one request error." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Controlled four-payload Sniper test: two HTTP 401 responses, one HTTP 200 response for the known test password, and one request error.</figcaption>
+        </figure>
 
         <h3>Security Considerations</h3>
         <p>
-          Testing will remain limited to the project's own synthetic
-          accounts and controlled environment. The results will be
-          documented separately from the confirmed username-enumeration
-          finding.
+          Testing was limited to the project's own synthetic account
+          and controlled environment. The password-guessing results
+          are documented separately from the confirmed
+          username-enumeration finding.
         </p>
       </section>
 
