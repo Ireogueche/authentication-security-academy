@@ -18,6 +18,7 @@ All API routes are same-origin with the Probe Shop frontend. Customer and admini
 | `POST /api/auth/login` | Authenticate a customer |
 | `POST /api/auth/logout` | End the current customer session |
 | `GET /api/auth/me` | Return the current customer session |
+| `GET /api/health` | Check API and database availability |
 | `GET /api/products` | List storefront products |
 | `GET /api/cart` | Retrieve the signed-in customer's cart |
 | `PUT /api/cart` | Update the signed-in customer's cart |
@@ -26,7 +27,7 @@ All API routes are same-origin with the Probe Shop frontend. Customer and admini
 | `GET /api/reviews` | List published reviews |
 | `POST /api/reviews` | Submit a review as the signed-in customer |
 
-Checkout is enforced server-side and requires an authenticated customer. The application uses demonstration payment options only; it does not process real payments.
+Checkout is enforced server-side and requires an authenticated customer. Customer login applies a five-failure threshold within a 120-second observation window; the check-and-record sequence intentionally remains non-atomic for the race-condition exercise. The application uses demonstration payment options only; it does not process real payments.
 
 ## Administrator routes
 
