@@ -11,11 +11,20 @@ if (menuToggle && navLinks) {
     menuToggle.textContent = isOpen ? "✕" : "☰";
   });
 
+  function closeNavigation() {
+    navLinks.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.textContent = "☰";
+  }
+
   navLinks.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-      navLinks.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.textContent = "☰";
-    });
+    link.addEventListener("click", closeNavigation);
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && navLinks.classList.contains("open")) {
+      closeNavigation();
+      menuToggle.focus();
+    }
   });
 }
