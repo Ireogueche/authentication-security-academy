@@ -251,15 +251,10 @@
             retrieve Customer B's order using the order identifier.
           </p>
         </div>
-        <div class="evidence-placeholder">
-          <p><strong>Selected evidence: source image 30.</strong></p>
-          <p>
-            The selected Burp Suite capture shows the modified order
-            request and the returned order data. The published copy
-            must have its session cookie and customer-identifying
-            details redacted before the image is added here.
-          </p>
-        </div>
+        <figure class="evidence-figure" style="margin:24px 0;">
+          <img src="../assets/evidence/idor/02-idor-response.jpg" alt="Burp Suite request using a different order identifier and response returning order information." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Modified order identifier returned another test customer's order. Session and customer details are redacted.</figcaption>
+        </figure>
       </section>
 
       <section class="report-section">
