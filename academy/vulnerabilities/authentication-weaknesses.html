@@ -328,16 +328,17 @@
 
         <h3>Evidence and Results</h3>
         <p>
-          The completed Intruder results show that three candidate
-          passwords were rejected with HTTP 401, while the known
-          test password was accepted with HTTP 200. The differing
-          status code identified the successful candidate.
+          The captured results show two candidate passwords rejected
+          with HTTP 401 and the known test password accepted with
+          HTTP 200. A fourth request is marked as an error and has
+          no HTTP status in the results table, so it is not counted
+          as a successful or rejected authentication attempt.
         </p>
         <div class="finding-note">
           <p>
-            <strong>Observed result:</strong> 1 of 4 controlled
-            candidates authenticated successfully. The other 3
-            returned HTTP 401 Unauthorized.
+            <strong>Observed result:</strong> 1 successful authentication
+            (HTTP 200), 2 rejected candidates (HTTP 401), and
+            1 request error with no HTTP status.
           </p>
         </div>
         <div class="evidence-placeholder">
