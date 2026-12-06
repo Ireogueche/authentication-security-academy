@@ -296,13 +296,10 @@
           </p>
         </div>
 
-        <div class="evidence-placeholder">
-          <p><strong>Burp Suite evidence to be added here.</strong></p>
-          <p>
-            Insert your actual screenshots showing both login
-            requests and their different responses.
-          </p>
-        </div>
+        <figure class="evidence-figure" style="margin:24px 0;">
+          <img src="../assets/evidence/authentication/01-sniper-results.jpg" alt="Burp Suite Intruder Sniper results showing two rejected passwords, one successful login and one request error." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Controlled four-payload Sniper test: two HTTP 401 responses, one HTTP 200 response for the known test password, and one request error.</figcaption>
+        </figure>
 
         <h3>Security Impact</h3>
         <ul>
