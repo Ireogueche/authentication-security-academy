@@ -247,9 +247,11 @@
       <section class="report-section">
         <h2>4. Evidence and Observation</h2>
         <p>
-          During testing, eight concurrent failed login requests
-          received ordinary incorrect-password responses instead
-          of being blocked by the intended five-attempt threshold.
+          During the earlier controlled concurrency test, eight
+          failed login attempts were recorded within approximately
+          eight seconds. The test demonstrated that the non-atomic
+          check-and-record sequence can allow the recorded attempt
+          count to exceed the intended threshold.
         </p>
         <p>
           A subsequent request was rejected with HTTP 429,
@@ -273,11 +275,14 @@
         </div>
 
         <div class="evidence-placeholder">
-          <p><strong>Burp Suite evidence to be inserted here.</strong></p>
+          <p><strong>Selected evidence: source images 80–81.</strong></p>
           <p>
-            Add your actual screenshots showing the concurrent
-            requests and their responses. Include the D1 query
-            result confirming the recorded attempts.
+            The selected D1 query screenshots show eight failed
+            attempts recorded within a short interval. They support
+            the concurrency observation. The Burp response capture
+            is required alongside them to show which requests passed
+            the rate-limit check; database records alone do not prove
+            that every concurrent request was accepted.
           </p>
         </div>
       </section>
