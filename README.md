@@ -138,12 +138,26 @@ Evidence published in the Academy is reviewed to remove session tokens and unnec
 │       ├── index.html
 │       ├── products.html
 │       ├── product.html
+│       ├── login.html
+│       ├── register.html
 │       ├── cart.html
 │       ├── checkout.html
 │       ├── account.html
 │       ├── orders.html
+│       ├── css/
+│       ├── js/
+│       ├── admin/
+│       │   ├── login.html
+│       │   ├── index.html
+│       │   ├── products.html
+│       │   ├── orders.html
+│       │   ├── customers.html
+│       │   └── reviews.html
 │       └── functions/
+│           ├── _utils/
 │           └── api/
+│               ├── auth/
+│               └── admin/
 ├── .github/
 │   └── workflows/
 └── README.md
