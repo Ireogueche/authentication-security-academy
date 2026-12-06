@@ -302,7 +302,7 @@
 
       <section class="report-section">
         <h2>3. Password Brute-Force Testing</h2>
-        <span class="status-label pending-label">Testing not yet documented</span>
+        <span class="status-label">Controlled test completed</span>
 
         <h3>What is a Password Brute-Force Attack?</h3>
         <p>
@@ -311,27 +311,40 @@
           an account.
         </p>
         <p>
-          The assessment will use a small, custom password list and
-          Burp Suite Intruder in Sniper mode against a synthetic
-          Probe Shop test account.
+          A controlled four-payload password list was tested against
+          a synthetic Probe Shop account using Burp Suite Intruder
+          in Sniper mode. The test was limited to the project's own
+          application and test account.
         </p>
 
-        <h3>Planned Testing Methodology</h3>
+        <h3>Testing Methodology</h3>
         <ol>
-          <li>Create a dedicated synthetic test account.</li>
-          <li>Prepare a small custom list of test passwords.</li>
+          <li>Use an existing synthetic Probe Shop test account.</li>
+          <li>Prepare four candidate passwords, including the known test password.</li>
           <li>Capture the login request in Burp Suite.</li>
-          <li>Configure the password parameter as the Sniper payload position.</li>
-          <li>Run a controlled test and examine the responses and rate-limit behaviour.</li>
+          <li>Configure only the password parameter as the Sniper payload position.</li>
+          <li>Run the four-request test and compare the HTTP status codes.</li>
         </ol>
 
         <h3>Evidence and Results</h3>
-        <div class="evidence-placeholder">
-          <p><strong>Brute-force test evidence will be added after testing.</strong></p>
+        <p>
+          The completed Intruder results show that three candidate
+          passwords were rejected with HTTP 401, while the known
+          test password was accepted with HTTP 200. The differing
+          status code identified the successful candidate.
+        </p>
+        <div class="finding-note">
           <p>
-            This section will contain the actual Intruder results,
-            relevant response comparisons and observations about
-            the application's rate limiting.
+            <strong>Observed result:</strong> 1 of 4 controlled
+            candidates authenticated successfully. The other 3
+            returned HTTP 401 Unauthorized.
+          </p>
+        </div>
+        <div class="evidence-placeholder">
+          <p><strong>Intruder results screenshot selected for publication.</strong></p>
+          <p>
+            The screenshot will be embedded here after the image
+            is safely redacted and added to the repository.
           </p>
         </div>
 
@@ -360,7 +373,7 @@
         <div class="finding-note">
           <p><strong>Assessment:</strong> Authentication Weaknesses</p>
           <p><strong>Confirmed:</strong> Username Enumeration</p>
-          <p><strong>Planned testing:</strong> Password Brute-Force Testing</p>
+          <p><strong>Tested:</strong> Controlled password-guessing test using Intruder Sniper (4 candidates)</p>
           <p><strong>Application:</strong> Probe Shop</p>
         </div>
       </section>
