@@ -365,7 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
       updateCartCount();
 
       if (addButton) {
-        addButton.addEventListener("click", () => {
+        addButton.addEventListener("click", async () => {
           const requestedQuantity = Number(quantityInput.value);
           const currentStock = Number(product.stock);
 
@@ -382,27 +382,25 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
           }
 
-          const cart = readCart();
-          const existingItem = cart.find(item => item.id === productId);
-          const alreadyInCart = existingItem ? existingItem.quantity : 0;
-
-          if (alreadyInCart + requestedQuantity > currentStock) {
-            cartMessage.textContent = `Only ${currentStock} item(s) are currently in stock.`;
+          if (!window.ProbeShopCart || typeof window.ProbeShopCart.addItem !== "function") {
+            cartMessage.textContent = "The cart service is unavailable. Please refresh and try again.";
             return;
           }
 
-          if (existingItem) {
-            existingItem.quantity += requestedQuantity;
-          } else {
-            cart.push({ id: productId, quantity: requestedQuantity });
-          }
+          addButton.disabled = true;
+          const originalLabel = addButton.textContent;
+          addButton.textContent = "Adding...";
 
           try {
-            localStorage.setItem("probeShopCart", JSON.stringify(cart));
-            updateCartCount();
-            cartMessage.textContent = `${product.name} added to your cart.`;
+            const result = await window.ProbeShopCart.addItem(productId, requestedQuantity);
+            cartMessage.textContent = result.message || (
+              result.success ? `${product.name} added to your cart.` : "Your cart could not be updated."
+            );
           } catch (error) {
             cartMessage.textContent = "Your cart could not be updated. Please try again.";
+          } finally {
+            addButton.disabled = currentStock <= 0;
+            addButton.textContent = currentStock <= 0 ? "Out of Stock" : originalLabel;
           }
         });
       }
