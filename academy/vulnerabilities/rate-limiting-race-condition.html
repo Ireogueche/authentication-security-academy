@@ -274,17 +274,10 @@
           Subsequent response: HTTP 429 Too Many Requests
         </div>
 
-        <div class="evidence-placeholder">
-          <p><strong>Selected evidence: source images 80–81.</strong></p>
-          <p>
-            The selected D1 query screenshots show eight failed
-            attempts recorded within a short interval. They support
-            the concurrency observation. The Burp response capture
-            is required alongside them to show which requests passed
-            the rate-limit check; database records alone do not prove
-            that every concurrent request was accepted.
-          </p>
-        </div>
+        <figure class="evidence-figure" style="margin:24px 0;">
+          <img src="../assets/evidence/rate-limiting/04-rate-limit-database-count.jpg" alt="D1 query output showing eight failed login attempt records with the same timestamp and identifying fields redacted." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">D1 query confirms eight failed-attempt records sharing the same timestamp. This supports the concurrency observation; it does not alone establish each HTTP response.</figcaption>
+        </figure>
       </section>
 
       <section class="report-section">
