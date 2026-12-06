@@ -213,6 +213,47 @@
       .panel-head { align-items: stretch; }
       .search { width: 100%; }
     }
+
+    /* Shared administrator action-button system */
+    .button,
+    button.button,
+    a.button {
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 15px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color .18s ease, color .18s ease, filter .18s ease;
+    }
+
+    .button:not(.secondary):not(.danger) {
+      background: #2563a6;
+      color: #fff;
+    }
+
+    .button.secondary {
+      background: #edf3f9;
+      color: #142b49;
+    }
+
+    .button.danger {
+      background: #fff0ef;
+      color: #b42318;
+    }
+
+    .button:hover { filter: brightness(.96); }
+    .button:focus-visible { outline: 3px solid rgba(37, 99, 166, .3); outline-offset: 2px; }
+    .button:disabled { opacity: .6; cursor: wait; }
+
   </style>
 </head>
 <body>
