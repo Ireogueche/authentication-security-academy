@@ -38,4 +38,4 @@ Keep all three where the original source material contains them. The database re
 
 ## Intake status
 
-Original source screenshots are pending reattachment and review. No final image selection or redaction is approved yet.
+The supplied source document contains 86 embedded screenshots. The contact sheets were reviewed and five supporting images were selected for the four reports. The selected images use opaque navy redactions; captions remain outside the screenshots. The selected set includes Intruder results, an IDOR request/response, the public Reviews API response, D1 attempt records, and a representative Burp response from the parallel test.\n\nA separate HTTP 429 follow-up response was not identifiable in the supplied screenshots. The report's recorded 429 observation remains in the written test notes, but a screenshot of that response should be captured before presenting it as image evidence. The five redacted image files are prepared for addition to this branch.
