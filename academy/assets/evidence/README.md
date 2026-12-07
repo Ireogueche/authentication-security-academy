@@ -52,6 +52,12 @@ Five source images are now connected directly to the four assessment reports:
 | Rate-limiting race condition — D1 records | `079-source-image.png` |
 | Rate-limiting race condition — parallel response | `071-source-image.png` |
 
-The report pages reference these original files directly. The five selected images are the original PNGs; the originals have not been altered or replaced with redacted derivatives. The account credentials and customer records represented in the assessment are synthetic Probe Shop test data.
+The report pages reference the selected source files. For public display, rate-limit screenshot 079 is rendered through `publication/079-source-image-redacted.svg`, which masks the IP-address column while leaving the original PNG unchanged in `original-source/`. The other four selected screenshots remain linked to their original PNG files. The account credentials and customer records represented in the assessment are synthetic Probe Shop test data.
 
 A separate HTTP 429 follow-up response was not identifiable in the supplied screenshots. The report's recorded 429 observation remains in the written test notes, but a screenshot of that response should be captured before presenting it as image evidence.
+
+
+## Publication copy
+
+- `publication/079-source-image-redacted.svg` is the rate-limiting report's display copy. It places an opaque redaction over the IP-address column; it does not alter the original PNG.
+- The original `079-source-image.png` is retained in `original-source/` for project evidence provenance. Use the redacted publication copy for public presentation and submission.
