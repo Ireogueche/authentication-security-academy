@@ -249,9 +249,31 @@
         </div>
 
         <figure class="evidence-figure" style="margin:24px 0;">
-          <img src="../assets/evidence/original-source/086-source-image.png" alt="Public Reviews API JSON response showing the customer_email field with its value redacted." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
-          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Public Reviews API response includes customer email fields in the returned review records.</figcaption>
+          <img src="../assets/evidence/original-source/086-source-image.png" alt="Public Reviews API JSON response showing customer_email fields in review records." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Primary evidence: the unauthenticated JSON response includes a customer_email property in review records, although a public review does not need to reveal the reviewer's email address.</figcaption>
         </figure>
+        <h3>How to Read This Evidence</h3>
+        <p>
+          JSON responses are part of an application's public interface.
+          A field does not become safe to disclose simply because it
+          is not displayed on the page: anyone able to call the endpoint
+          can inspect the response. The customer_email property is
+          unnecessary for displaying a review and should not be sent
+          to an unauthenticated visitor.
+        </p>
+        <div class="finding-note">
+          <p><strong>Learning principle:</strong> Apply data
+          minimisation at the API boundary. Return an explicit
+          allowlist of fields required by the feature instead of
+          serialising complete database records or customer objects.</p>
+        </div>
+        <p>
+          A suitable public review response can contain the review
+          text, public display name and other fields needed by the
+          interface, while keeping email addresses and account data
+          on server-side or authenticated endpoints with appropriate
+          access controls.
+        </p>
       </section>
 
       <section class="report-section">
