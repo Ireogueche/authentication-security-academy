@@ -278,6 +278,10 @@
           <img src="../assets/evidence/rate-limiting/04-rate-limit-database-count.jpg" alt="D1 query output showing eight failed login attempt records with the same timestamp and identifying fields redacted." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
           <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">D1 query confirms eight failed-attempt records sharing the same timestamp. This supports the concurrency observation; it does not alone establish each HTTP response.</figcaption>
         </figure>
+        <figure class="evidence-figure" style="margin:24px 0;">
+          <img src="../assets/evidence/rate-limiting/05-rate-limit-parallel-response.jpg" alt="Burp Suite Repeater view showing a login request from the concurrent test and an HTTP 401 response." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Representative failed-login response captured during the parallel-request test. The request body is redacted; this view is complementary to the D1 attempt records.</figcaption>
+        </figure>
       </section>
 
       <section class="report-section">
