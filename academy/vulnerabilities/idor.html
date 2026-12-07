@@ -232,7 +232,7 @@
           <li>Sign in using Customer A's test account.</li>
           <li>Capture a request for Customer A's order.</li>
           <li>Inspect the request using Burp Suite.</li>
-          <li>Replace the order identifier with Customer B's order ID.</li>
+          <li>Replace the order identifier with the other test customer's order ID.</li>
           <li>Send the modified request and inspect the response.</li>
         </ul>
       </section>
@@ -251,15 +251,33 @@
             retrieve Customer B's order using the order identifier.
           </p>
         </div>
-        <div class="evidence-placeholder">
-          <p>
-            <strong>Burp Suite evidence to be inserted here.</strong>
-          </p>
-          <p>
-            Add your actual screenshots showing the modified request
-            and the response containing the other customer's order.
-          </p>
+        <figure class="evidence-figure" style="margin:24px 0;">
+          <img src="../assets/evidence/original-source/028-source-image.png" alt="Burp Suite request using a different order identifier and response returning order information." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Primary evidence: the request uses a different order identifier and the response returns that other synthetic test customer's order data.</figcaption>
+        </figure>
+        <h3>How to Read This Evidence</h3>
+        <p>
+          The important comparison is between the authenticated
+          customer's identity and the order identifier supplied in
+          the request. The server returned the requested record even
+          though it belonged to a different test customer. This shows
+          that being signed in was checked, but the relationship
+          between the signed-in user and the requested order was not
+          enforced.
+        </p>
+        <div class="finding-note">
+          <p><strong>Learning principle:</strong> Authentication
+          establishes who is making a request; authorisation decides
+          whether that identity may access the particular object.
+          Every API operation that reads or changes an object must
+          perform a server-side ownership or permission check.</p>
         </div>
+        <p>
+          A secure implementation scopes the database lookup to both
+          the requested order ID and the authenticated customer's ID.
+          Changing an identifier in a request must never grant access
+          to another user's record.
+        </p>
       </section>
 
       <section class="report-section">
@@ -270,8 +288,8 @@
           guessing their order identifiers.
         </p>
         <ul>
-          <li>Unauthorised access to order history.</li>
-          <li>Exposure of customer shipping information.</li>
+          <li>Unauthorised access to another customer's order history.</li>
+          <li>Exposure of shipping details and order line items.</li>
           <li>Loss of customer privacy and trust.</li>
         </ul>
       </section>
@@ -303,10 +321,10 @@
 
       <div class="report-actions">
         <a class="report-button"
-           href="https://authentication-security-academy.pages.dev/"
+           href="https://authentication-security-academy.pages.dev/orders.html"
            target="_blank"
            rel="noopener noreferrer">
-          Launch Probe Shop
+          Launch IDOR Lab
         </a>
         <a class="report-button secondary" href="index.html">
           Back to Vulnerability Library

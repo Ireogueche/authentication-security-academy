@@ -178,7 +178,7 @@
   <main>
     <section class="report-hero">
       <div class="container">
-        <p class="eyebrow">Assessment 04 · Authentication Security</p>
+        <p class="eyebrow">Assessment 04 · Rate Limiting &amp; Concurrency</p>
         <h1>Rate Limiting Race Condition</h1>
         <p>
           This assessment investigates how concurrent login requests
@@ -247,13 +247,18 @@
       <section class="report-section">
         <h2>4. Evidence and Observation</h2>
         <p>
-          During testing, eight concurrent failed login requests
-          received ordinary incorrect-password responses instead
-          of being blocked by the intended five-attempt threshold.
+          During the earlier controlled concurrency test, eight
+          failed login attempts were recorded within approximately
+          eight seconds. The test demonstrated that the non-atomic
+          check-and-record sequence can allow the recorded attempt
+          count to exceed the intended threshold.
         </p>
         <p>
-          A subsequent request was rejected with HTTP 429,
-          indicating that the rate limit was eventually enforced.
+          The assessment notes record that a later request was
+          rejected with HTTP 429, indicating that the limit was
+          eventually enforced. The selected screenshot in this
+          section supports the recorded attempt count; it is not
+          a screenshot of the HTTP 429 response.
         </p>
 
         <div class="finding-note">
@@ -269,16 +274,37 @@
           Intended threshold: 5 failed attempts<br>
           Concurrent requests accepted: 8<br>
           Observation window: Approximately 8 seconds<br>
-          Subsequent response: HTTP 429 Too Many Requests
+          Later observed response (reported separately): HTTP 429 Too Many Requests
         </div>
 
-        <div class="evidence-placeholder">
-          <p><strong>Burp Suite evidence to be inserted here.</strong></p>
-          <p>
-            Add your actual screenshots showing the concurrent
-            requests and their responses. Include the D1 query
-            result confirming the recorded attempts.
-          </p>
+        <figure class="evidence-figure" style="margin:24px 0;">
+          <img src="../assets/evidence/original-source/079-source-image.png" alt="D1 query output showing eight failed login attempt records with the same timestamp and identifying fields redacted." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">D1 query output shows repeated failed-login records and timestamps, supporting the observed concurrency issue.</figcaption>
+        </figure>
+        <p>
+          The second capture previously considered for this section
+          is a representative HTTP 401 failed-login response. It does
+          not show the rate-limit rejection and does not independently
+          demonstrate the race condition, so it is intentionally not
+          repeated here. The D1 record set is the more useful,
+          non-duplicative evidence for this finding.
+        </p>
+        <h3>How to Read This Evidence</h3>
+        <p>
+          The database view is the key evidence: it shows multiple
+          failed-login records associated with the controlled test
+          during a short interval. The comparison is between the
+          configured limit of five failures and the eight recorded
+          failures. A normal failed-login response (HTTP 401) only
+          means that the credentials were rejected; it is not the
+          same as a rate-limit response (HTTP 429).
+        </p>
+        <div class="finding-note">
+          <p><strong>Learning principle:</strong> A rate limiter must
+          make the limit check and attempt reservation/update atomic.
+          If concurrent requests can all read the same old counter
+          before any request updates it, they may all pass a check
+          that should have blocked some of them.</p>
         </div>
       </section>
 
@@ -352,10 +378,10 @@
 
       <div class="report-actions">
         <a class="report-button"
-           href="https://authentication-security-academy.pages.dev/"
+           href="https://authentication-security-academy.pages.dev/login.html"
            target="_blank"
            rel="noopener noreferrer">
-          Launch Probe Shop
+          Launch Rate Limiting Lab
         </a>
         <a class="report-button secondary" href="index.html">
           Back to Vulnerability Library

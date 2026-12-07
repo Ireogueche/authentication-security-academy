@@ -106,6 +106,26 @@
       font-size: .9rem;
     }
 
+    .evidence-figure {
+      margin: 24px 0;
+    }
+
+    .evidence-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid #dce4ed;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .evidence-figure figcaption {
+      margin-top: 9px;
+      color: #68778a;
+      font-size: .9rem;
+      line-height: 1.6;
+    }
+
     .evidence-placeholder {
       padding: 24px;
       border: 1px dashed #aebdcd;
@@ -276,14 +296,6 @@
           </p>
         </div>
 
-        <div class="evidence-placeholder">
-          <p><strong>Burp Suite evidence to be added here.</strong></p>
-          <p>
-            Insert your actual screenshots showing both login
-            requests and their different responses.
-          </p>
-        </div>
-
         <h3>Security Impact</h3>
         <ul>
           <li>Attackers can identify valid customer accounts.</li>
@@ -302,7 +314,7 @@
 
       <section class="report-section">
         <h2>3. Password Brute-Force Testing</h2>
-        <span class="status-label pending-label">Testing not yet documented</span>
+        <span class="status-label">Controlled test completed</span>
 
         <h3>What is a Password Brute-Force Attack?</h3>
         <p>
@@ -311,36 +323,73 @@
           an account.
         </p>
         <p>
-          The assessment will use a small, custom password list and
-          Burp Suite Intruder in Sniper mode against a synthetic
-          Probe Shop test account.
+          A controlled four-payload password list was tested against
+          a synthetic Probe Shop account using Burp Suite Intruder
+          in Sniper mode. The test was limited to the project's own
+          application and test account.
         </p>
 
-        <h3>Planned Testing Methodology</h3>
+        <h3>Testing Methodology</h3>
         <ol>
-          <li>Create a dedicated synthetic test account.</li>
-          <li>Prepare a small custom list of test passwords.</li>
+          <li>Use an existing synthetic Probe Shop test account.</li>
+          <li>Prepare four candidate passwords, including the known test password.</li>
           <li>Capture the login request in Burp Suite.</li>
-          <li>Configure the password parameter as the Sniper payload position.</li>
-          <li>Run a controlled test and examine the responses and rate-limit behaviour.</li>
+          <li>Configure only the password parameter as the Sniper payload position.</li>
+          <li>Run the four-request test and compare the HTTP status codes.</li>
         </ol>
 
         <h3>Evidence and Results</h3>
-        <div class="evidence-placeholder">
-          <p><strong>Brute-force test evidence will be added after testing.</strong></p>
+        <p>
+          The captured results show two candidate passwords rejected
+          with HTTP 401 and the known test password accepted with
+          HTTP 200. A fourth request is marked as an error and has
+          no HTTP status in the results table, so it is not counted
+          as a successful or rejected authentication attempt.
+        </p>
+        <div class="finding-note">
           <p>
-            This section will contain the actual Intruder results,
-            relevant response comparisons and observations about
-            the application's rate limiting.
+            <strong>Observed result:</strong> 1 successful authentication
+            (HTTP 200), 2 rejected candidates (HTTP 401), and
+            1 request error with no HTTP status.
           </p>
+        </div>
+        <figure class="evidence-figure" style="margin:24px 0;">
+          <img src="../assets/evidence/original-source/064-source-image.png" alt="Burp Suite Intruder Sniper results showing two rejected passwords, one successful login and one request error." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Primary evidence: one controlled four-candidate Intruder run. Two candidates returned HTTP 401, the known synthetic test password returned HTTP 200, and one request ended in an error.</figcaption>
+        </figure>
+        <h3>How to Read This Evidence</h3>
+        <p>
+          Burp Suite Intruder's Sniper attack places each candidate
+          value into the selected password parameter and sends the
+          requests in sequence. HTTP 401 indicates that the submitted
+          credentials were not accepted; HTTP 200 indicates that this
+          request reached a successful application response. The
+          request marked as an error has no HTTP status and must not
+          be counted as either a success or a rejected login.
+        </p>
+        <p>
+          The screenshot demonstrates that a known test credential
+          could authenticate successfully. It is a controlled
+          password-guessing demonstration, not proof that every
+          password can be guessed or that the application has no
+          rate limit. The separate username-enumeration finding is
+          established by comparing the application's responses to
+          known and unknown synthetic email addresses.
+        </p>
+        <div class="finding-note">
+          <p><strong>Learning principle:</strong> Authentication answers
+          “who are you?” Error messages should not disclose whether
+          an account exists, and repeated guesses should be constrained
+          by effective rate limiting, monitoring and strong credential
+          protections.</p>
         </div>
 
         <h3>Security Considerations</h3>
         <p>
-          Testing will remain limited to the project's own synthetic
-          accounts and controlled environment. The results will be
-          documented separately from the confirmed username-enumeration
-          finding.
+          Testing was limited to the project's own synthetic account
+          and controlled environment. The password-guessing results
+          are documented separately from the confirmed
+          username-enumeration finding.
         </p>
       </section>
 
@@ -360,17 +409,17 @@
         <div class="finding-note">
           <p><strong>Assessment:</strong> Authentication Weaknesses</p>
           <p><strong>Confirmed:</strong> Username Enumeration</p>
-          <p><strong>Planned testing:</strong> Password Brute-Force Testing</p>
+          <p><strong>Tested:</strong> Controlled password-guessing test using Intruder Sniper (4 candidates)</p>
           <p><strong>Application:</strong> Probe Shop</p>
         </div>
       </section>
 
       <div class="report-actions">
         <a class="report-button"
-           href="https://authentication-security-academy.pages.dev/"
+           href="https://authentication-security-academy.pages.dev/login.html"
            target="_blank"
            rel="noopener noreferrer">
-          Launch Probe Shop
+          Launch Authentication Lab
         </a>
         <a class="report-button secondary" href="index.html">
           Back to Vulnerability Library
