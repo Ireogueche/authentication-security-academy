@@ -254,8 +254,11 @@
           count to exceed the intended threshold.
         </p>
         <p>
-          A subsequent request was rejected with HTTP 429,
-          indicating that the rate limit was eventually enforced.
+          The assessment notes record that a later request was
+          rejected with HTTP 429, indicating that the limit was
+          eventually enforced. The selected screenshot in this
+          section supports the recorded attempt count; it is not
+          a screenshot of the HTTP 429 response.
         </p>
 
         <div class="finding-note">
@@ -271,17 +274,38 @@
           Intended threshold: 5 failed attempts<br>
           Concurrent requests accepted: 8<br>
           Observation window: Approximately 8 seconds<br>
-          Subsequent response: HTTP 429 Too Many Requests
+          Later observed response (reported separately): HTTP 429 Too Many Requests
         </div>
 
         <figure class="evidence-figure" style="margin:24px 0;">
           <img src="../assets/evidence/original-source/079-source-image.png" alt="D1 query output showing eight failed login attempt records with the same timestamp and identifying fields redacted." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
           <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">D1 query output shows repeated failed-login records and timestamps, supporting the observed concurrency issue.</figcaption>
         </figure>
-        <figure class="evidence-figure" style="margin:24px 0;">
-          <img src="../assets/evidence/original-source/071-source-image.png" alt="Burp Suite Repeater view showing a login request from the concurrent test and an HTTP 401 response." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
-          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Representative failed-login response captured during the parallel-request test, complementary to the D1 attempt records.</figcaption>
-        </figure>
+        <p>
+          The second capture previously considered for this section
+          is a representative HTTP 401 failed-login response. It does
+          not show the rate-limit rejection and does not independently
+          demonstrate the race condition, so it is intentionally not
+          repeated here. The D1 record set is the more useful,
+          non-duplicative evidence for this finding.
+        </p>
+        <h3>How to Read This Evidence</h3>
+        <p>
+          The database view is the key evidence: it shows multiple
+          failed-login records associated with the controlled test
+          during a short interval. The comparison is between the
+          configured limit of five failures and the eight recorded
+          failures. A normal failed-login response (HTTP 401) only
+          means that the credentials were rejected; it is not the
+          same as a rate-limit response (HTTP 429).
+        </p>
+        <div class="finding-note">
+          <p><strong>Learning principle:</strong> A rate limiter must
+          make the limit check and attempt reservation/update atomic.
+          If concurrent requests can all read the same old counter
+          before any request updates it, they may all pass a check
+          that should have blocked some of them.</p>
+        </div>
       </section>
 
       <section class="report-section">
