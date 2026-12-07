@@ -1,13 +1,15 @@
 # Assessment Evidence Intake
 
-This directory holds the original, reviewed evidence images used by the Academy reports.
+This directory holds the original screenshot evidence supplied for the Probe Shop assessments, together with the evidence mapping used by the Academy reports.
 
 ## Evidence handling rules
 
 - Preserve the original source document and its embedded screenshots until the final selection has been checked.
 - Do not discard a screenshot merely because another screenshot shows a similar step. Keep complementary request, response, database, and tool-result views when they establish different parts of a finding.
 - Keep evidence in the relevant assessment folder. Do not build a separate, unstructured screenshot gallery.
-- Redact only information that should not be published, using clean, opaque, consistently sized redaction areas. Verify that no sensitive text remains visible around or beneath each redaction.
+- Preserve the supplied originals unchanged. If a separate publication copy is required, create a derivative and keep the original intact.
+- Synthetic account names, passwords, customer records and identifiers are test data. Do not mistake them for real customer data.
+- Check separately for operational secrets, reusable session tokens, deployment credentials, or data belonging to real people before publishing outside the controlled project.
 - Do not place labels, arrows, or explanatory text over screenshot content. Put explanations in the report's figure caption or adjacent text.
 - Preserve enough request, response, status-code, timestamp, and database context for a reviewer to understand what the image demonstrates.
 - Never invent, recreate, or alter test results. Any crop or redaction must preserve the meaning of the original evidence.
@@ -50,6 +52,6 @@ Five source images are now connected directly to the four assessment reports:
 | Rate-limiting race condition — D1 records | `079-source-image.png` |
 | Rate-limiting race condition — parallel response | `071-source-image.png` |
 
-The report pages reference these original files directly. No separate redacted derivatives are claimed to exist. The source screenshots represent the controlled Probe Shop test environment; verify that all displayed account data is synthetic before external publication.
+The report pages reference these original files directly. The five selected images are the original PNGs; the originals have not been altered or replaced with redacted derivatives. The account credentials and customer records represented in the assessment are synthetic Probe Shop test data.
 
 A separate HTTP 429 follow-up response was not identifiable in the supplied screenshots. The report's recorded 429 observation remains in the written test notes, but a screenshot of that response should be captured before presenting it as image evidence.
