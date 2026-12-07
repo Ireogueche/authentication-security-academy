@@ -394,7 +394,86 @@
       </section>
 
       <section class="report-section">
-        <h2>4. Recommended Authentication Improvements</h2>
+        <h2>4. Interpreting the Authentication Test</h2>
+        <h3>What the Intruder Results Establish</h3>
+        <p>
+          The Intruder result table is useful because it places the
+          candidate values beside the HTTP status, response length and
+          request outcome. In this controlled run, the two HTTP 401
+          responses indicate rejected credentials, while HTTP 200
+          identifies the request that received a successful application
+          response. The row marked as an error has no HTTP status and
+          must be treated as an incomplete request, not as a failed
+          password.
+        </p>
+        <h3>What the Results Do Not Establish</h3>
+        <p>
+          A successful test password demonstrates that the selected
+          synthetic account could be authenticated with that value.
+          It does not establish that the application is vulnerable to
+          unlimited guessing, that every account is affected, or that
+          the password list was exhaustive. Those conclusions require
+          separate evidence about the rate limiter, account controls
+          and the scope of the test.
+        </p>
+        <p>
+          The Intruder screenshot is evidence of the password-guessing
+          demonstration. It is not the direct evidence for username
+          enumeration. The enumeration finding is based on comparing
+          the application's responses for an unregistered email
+          address and a registered email with an incorrect password.
+          A complete evidence set should preserve both responses
+          side by side, including their status codes, response bodies
+          and any observable differences.
+        </p>
+        <h3>How to Assess Enumeration Consistently</h3>
+        <ol>
+          <li>Use one known synthetic account and one unregistered synthetic email address.</li>
+          <li>Submit the same type of login request for each identity, using an incorrect password.</li>
+          <li>Compare the status code, response body, response length and other externally visible behaviour.</li>
+          <li>Repeat the comparison to rule out transient network or application errors.</li>
+          <li>Record only the differences that can be reproduced; do not infer enumeration from a single failed request.</li>
+        </ol>
+        <div class="finding-note">
+          <p><strong>Evidence boundary:</strong> The report records the
+          enumeration comparison as a confirmed finding, while the
+          displayed Burp Intruder image documents the separate,
+          controlled password test. These two observations should
+          remain distinct in any technical review.</p>
+        </div>
+      </section>
+
+      <section class="report-section">
+        <h2>5. Defensive Design and Verification</h2>
+        <h3>Consistent Authentication Responses</h3>
+        <p>
+          The public login response should not reveal whether an email
+          address is registered. Use a generic message for an unknown
+          account and an incorrect password, and review other response
+          characteristics that could reveal the same information.
+          Consistency should be checked at the API boundary, not only
+          in the text displayed by the browser.
+        </p>
+        <h3>Layered Protection Against Guessing</h3>
+        <ul>
+          <li>Apply rate limits using appropriate account and network signals.</li>
+          <li>Use progressive delays or additional verification when suspicious activity is detected.</li>
+          <li>Monitor repeated failures and unusual patterns without exposing account existence.</li>
+          <li>Store passwords using a modern, purpose-built password-hashing algorithm with appropriate parameters.</li>
+          <li>Offer multi-factor authentication for stronger account protection.</li>
+        </ul>
+        <h3>Retest After Remediation</h3>
+        <p>
+          Repeat the same controlled tests after a fix. The two
+          enumeration cases should produce indistinguishable public
+          authentication outcomes, while repeated login attempts
+          should be constrained and monitored. Confirm that successful
+          authentication still works for the intended test account.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>6. Recommended Authentication Improvements</h2>
         <ul>
           <li>Use consistent login error messages.</li>
           <li>Enforce effective rate limiting for repeated login attempts.</li>
