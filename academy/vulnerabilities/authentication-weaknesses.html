@@ -355,8 +355,34 @@
         </div>
         <figure class="evidence-figure" style="margin:24px 0;">
           <img src="../assets/evidence/original-source/064-source-image.png" alt="Burp Suite Intruder Sniper results showing two rejected passwords, one successful login and one request error." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
-          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Controlled four-payload Sniper test: two HTTP 401 responses, one HTTP 200 response for the known test password, and one request error.</figcaption>
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Primary evidence: one controlled four-candidate Intruder run. Two candidates returned HTTP 401, the known synthetic test password returned HTTP 200, and one request ended in an error.</figcaption>
         </figure>
+        <h3>How to Read This Evidence</h3>
+        <p>
+          Burp Suite Intruder's Sniper attack places each candidate
+          value into the selected password parameter and sends the
+          requests in sequence. HTTP 401 indicates that the submitted
+          credentials were not accepted; HTTP 200 indicates that this
+          request reached a successful application response. The
+          request marked as an error has no HTTP status and must not
+          be counted as either a success or a rejected login.
+        </p>
+        <p>
+          The screenshot demonstrates that a known test credential
+          could authenticate successfully. It is a controlled
+          password-guessing demonstration, not proof that every
+          password can be guessed or that the application has no
+          rate limit. The separate username-enumeration finding is
+          established by comparing the application's responses to
+          known and unknown synthetic email addresses.
+        </p>
+        <div class="finding-note">
+          <p><strong>Learning principle:</strong> Authentication answers
+          “who are you?” Error messages should not disclose whether
+          an account exists, and repeated guesses should be constrained
+          by effective rate limiting, monitoring and strong credential
+          protections.</p>
+        </div>
 
         <h3>Security Considerations</h3>
         <p>
