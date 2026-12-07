@@ -222,6 +222,47 @@
       .heading { align-items: flex-start; flex-direction: column; }
       .form-grid { grid-template-columns: 1fr; gap: 0; }
     }
+
+    /* Shared administrator action-button system */
+    .button,
+    button.button,
+    a.button {
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 15px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color .18s ease, color .18s ease, filter .18s ease;
+    }
+
+    .button:not(.secondary):not(.danger) {
+      background: #2563a6;
+      color: #fff;
+    }
+
+    .button.secondary {
+      background: #edf3f9;
+      color: #142b49;
+    }
+
+    .button.danger {
+      background: #fff0ef;
+      color: #b42318;
+    }
+
+    .button:hover { filter: brightness(.96); }
+    .button:focus-visible { outline: 3px solid rgba(37, 99, 166, .3); outline-offset: 2px; }
+    .button:disabled { opacity: .6; cursor: wait; }
+
   </style>
 </head>
 <body>
@@ -493,6 +534,7 @@
       form.reset();
       document.getElementById("productId").disabled = false;
       editingId = null;
+      document.getElementById("addProductButton").focus();
     }
 
     async function deleteProduct(id) {
@@ -520,6 +562,7 @@
       event.preventDefault();
       clearNotice();
 
+      const wasEditing = Boolean(editingId);
       const priceNaira = Number(document.getElementById("productPrice").value);
       const stock = Number(document.getElementById("productStock").value);
 
@@ -550,7 +593,7 @@
 
       try {
         const data = await request(API, {
-          method: editingId ? "PUT" : "POST",
+          method: wasEditing ? "PUT" : "POST",
           body: JSON.stringify(product)
         });
 
@@ -561,7 +604,7 @@
         showNotice(error.message);
       } finally {
         saveButton.disabled = false;
-        saveButton.textContent = editingId ? "Save changes" : "Save product";
+        saveButton.textContent = wasEditing ? "Save changes" : "Save product";
       }
     });
 
@@ -583,6 +626,13 @@
 
     modal.addEventListener("click", event => {
       if (event.target === modal) closeModal();
+    });
+
+    modal.addEventListener("keydown", event => {
+      if (event.key === "Escape" && modal.classList.contains("open")) {
+        event.preventDefault();
+        closeModal();
+      }
     });
 
     (async function init() {

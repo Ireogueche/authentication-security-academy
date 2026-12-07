@@ -1,266 +1,193 @@
-# Security Assessment and Penetration Testing Academy – Divinegift Ireogueche's Cybersecurity Capstone Project
+<div align="center">
 
-## Project Overview
+# Security Assessment and Penetration Testing Academy
 
-The **Security Assessment and Penetration Testing Academy** is my cybersecurity capstone project 1, developed as part of the **Tech4Youth Advanced ICT Skills Training Programme – Advanced ICT Skills Training Programme**.
+**A practical cybersecurity capstone built around real assessment, clear evidence, and a deliberately vulnerable learning environment.**
 
-The project is designed to demonstrate my practical cybersecurity knowledge, technical skills, problem-solving abilities and competencies which I acquired during the training programme, with a particular focus on web application security assessment and penetration testing.
+[Open the Academy](https://ireogueche.github.io/authentication-security-academy/) · [Launch Probe Shop](https://authentication-security-academy.pages.dev/) · [Explore the Assessment Library](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/)
 
-The academy combines structured cybersecurity learning materials with a practical, deliberately vulnerable web application. Learners/ interested parties can study security concepts, perform controlled security assessments, identify vulnerabilities, analyse their potential impact and understand how to implement appropriate security controls.
+<br>
 
-The project provides a practical environment for exploring common web application security weaknesses, particularly those relating to authentication, access control and session management.
+**Tech4Youth Advanced ICT Skills Training Programme**  
+Cybersecurity · STREAM 1 · COHORT 1 · 2026
 
-## Programme and Capstone Context
+**Capstone Project**  
+Developed by **Divinegift Ireogueche**
 
-This project is being developed in response to the capstone project requirements of the **Tech4Youth Advanced ICT Skills Training Programme**.
+</div>
 
-Under the programme's capstone submission guidelines:
+---
 
-- Each trainee is required to undertake and submit at least two practical projects relevant to their training track.
-- Each project must demonstrate technical knowledge, practical skills, problem-solving abilities and competencies acquired during the programme.
-- Projects must align with the trainee's assigned training track.
-- Each project must be submitted separately with a working project link or relevant files and documentation.
-- Submissions are reviewed by the Programme Team before assessment.
-- The capstone project component contributes **40% of the overall assessment score**.
-- Projects are presented and assessed by tutors and designated assessors.
+## About the project
 
-This repository documents one practical cybersecurity project developed towards fulfilling these capstone requirements.
+The **Security Assessment and Penetration Testing Academy** is a hands-on cybersecurity capstone focused on assessing web application security, documenting verified weaknesses, and explaining how they can be addressed.
 
-## Project Aim
+The project connects two components:
 
-To develop an interactive cybersecurity learning and practical assessment environment that demonstrates how web application vulnerabilities can be identified, investigated, exploited in a controlled setting and addressed through appropriate security remediation techniques.
+- **The Academy** is the educational and reporting website. It explains each assessment, the testing approach, observed results, security impact, and recommended remediation.
+- **Probe Shop** is a fictional, deliberately vulnerable e-commerce application used as the practical testing environment.
 
-## Project Objectives
+The Academy explains the findings. Probe Shop gives learners a controlled application in which to examine the behaviour behind them.
 
-The project aims to:
+## Explore the project
 
-1. Provide structured learning materials on web application security and penetration testing.
-2. Develop a realistic, deliberately vulnerable web application for authorised practical exercises.
-3. Demonstrate the use of security testing tools, particularly Burp Suite Community Edition.
-4. Identify and analyse common web application vulnerabilities.
-5. Explain the technical causes, potential impacts and remediation of identified vulnerabilities.
-6. Document practical testing procedures, evidence, findings and recommendations.
-7. Demonstrate secure development practices by comparing vulnerable implementations with appropriate security controls.
+| Component | What it contains |
+|---|---|
+| [Academy website](https://ireogueche.github.io/authentication-security-academy/) | Project introduction, learning material, and assessment reports |
+| [Vulnerability Library](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/) | The four current assessment reports |
+| [Probe Shop](https://authentication-security-academy.pages.dev/) | A practical e-commerce environment for the security exercises |
 
-## Project Components
+## Assessment reports
 
-The project consists of two connected components.
+The current Academy library is organised into four assessment areas.
 
-### 1. Security Assessment and Penetration Testing Academy
+| Assessment | What was examined | Documented outcome |
+|---|---|---|
+| [Authentication Weaknesses](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/authentication-weaknesses.html) | Username enumeration and a controlled password-guessing test using Burp Suite Intruder Sniper | Username enumeration confirmed. The four-payload password test recorded two HTTP 401 responses, one HTTP 200 response, and one request error without an HTTP status. |
+| [Broken Access Control — IDOR](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/idor.html) | Whether one authenticated customer could retrieve another customer's order by changing the order identifier | Confirmed in the controlled test environment. |
+| [Sensitive Information Disclosure](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/information-disclosure.html) | Customer email addresses returned by the public Reviews API | Confirmed in an unauthenticated API response. |
+| [Rate Limiting Race Condition](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/rate-limiting-race-condition.html) | Concurrent login requests against a non-atomic failed-attempt check | Confirmed in the controlled concurrency test. |
 
-The academy serves as the educational and documentation platform. It will contain:
+The password-guessing exercise is recorded as a controlled test; it is not presented as a separate confirmed vulnerability. Assessment pages distinguish observed evidence from interpretation and remediation guidance.
 
-- Project introduction and overview.
-- Cybersecurity learning materials.
-- Web application security concepts.
-- Authentication and session security lessons.
-- Practical penetration testing instructions.
-- Burp Suite installation and usage guidance.
-- Links to practical exercises.
-- Vulnerability explanations and remediation guidance.
-- Testing documentation and project findings.
+## How it works
 
-### 2. Probe – Practical Vulnerable Web Application
+```mermaid
+flowchart TD
+    A[Learner / Assessor] --> B[Security Assessment Academy]
+    A --> C[Probe Shop]
+    B --> D[Assessment reports]
+    D --> E[Testing methodology]
+    D --> F[Evidence and observations]
+    D --> G[Impact and remediation]
+    D --> H[Launch Lab links]
+    H --> C
+    I[Burp Suite Community Edition] -->|Inspect and modify authorised traffic| C
+    C --> J[Cloudflare Pages Functions]
+    J --> K[Cloudflare D1]
+```
 
-**Probe** is the working name for the deliberately vulnerable web application developed as the practical testing environment for the academy.
+The Academy and Probe Shop are hosted separately. Assessment pages link to the relevant Probe Shop page or API endpoint. Burp Suite Community Edition is used to intercept, inspect, and modify HTTP requests during authorised testing.
 
-It is intended to simulate a realistic web-based customer or account portal, allowing learners to interact with application features and investigate security weaknesses through actual HTTP requests and responses.
+## Technology
 
-Application features include:
-
-- User registration and login.
-- User dashboard.
-- Account profile and settings.
-- Password recovery.
-- Multi-factor authentication features.
-- OTP verification.
-- Session management.
-- Other authentication-related workflows.
-
-Probe is a practical component of the wider capstone project, not the entire academy.
-
-## Proposed Technology Stack
-
-The following technologies are proposed for the implementation and deployment of the project. The stack will be updated as development progresses.
-
-| Component | Proposed Technology |
+| Area | Technology |
 |---|---|
 | Academy frontend | HTML5, CSS3, JavaScript |
 | Academy hosting | GitHub Pages |
-| Probe frontend | HTML5, CSS3, JavaScript |
-| Probe hosting | Cloudflare Pages |
+| Probe Shop frontend | HTML5, CSS3, JavaScript |
+| Probe Shop hosting | Cloudflare Pages |
 | Backend/API | Cloudflare Pages Functions |
 | Database | Cloudflare D1 (SQLite) |
 | Security testing | Burp Suite Community Edition |
-| Version control | Git |
-| Source code repository | GitHub |
+| Version control | Git and GitHub |
 
-### Technology and Framework Explanation
+The implementation uses standard web technologies and a lightweight architecture without a large frontend framework.
 
-- **HTML5:** Provides the structure and content of the web pages.
-- **CSS3:** Handles styling, layout and responsive presentation.
-- **JavaScript:** Provides client-side functionality and interactive application features.
-- **Cloudflare Pages:** Hosts the practical Probe web application.
-- **Cloudflare Pages Functions:** Provides server-side functionality and API endpoints.
-- **Cloudflare D1:** Stores the application's synthetic user accounts, exercise data and other required lab information.
-- **GitHub Pages:** Hosts the academy's educational website and documentation.
-- **Burp Suite Community Edition:** Supports interception, inspection and manual testing of application traffic.
-- **Git and GitHub:** Support source code management, version control and project documentation.
+## Probe Shop
 
-The initial implementation will use standard web technologies rather than introducing an unnecessarily complex frontend framework.
+Probe Shop is a purpose-built fictional storefront. Its customer journey includes:
 
-## Proposed Hosting and System Architecture
+- Product browsing and product details
+- Customer registration and sign-in
+- Shopping cart
+- Authenticated checkout
+- Customer order history
+- Customer reviews
+- A separate administrator area for managing application data
 
-The project uses a two-part hosting arrangement to separate the educational platform from the practical vulnerable application.
+Selected weaknesses are intentionally retained for the planned security exercises. The application is a lab, not a production store. It uses synthetic accounts and data and is not intended for real purchases or real customer information.
+
+## Security testing and evidence
+
+Burp Suite Community Edition supports the practical assessment work, including:
+
+- Intercepting and inspecting HTTP requests and responses
+- Modifying request parameters to examine access control
+- Comparing authentication responses
+- Inspecting API response fields
+- Observing concurrent request behaviour
+- Capturing evidence for the assessment reports
+
+The 86 original screenshots are retained unchanged in `academy/assets/evidence/original-source/`. Five selected source images are embedded directly in the relevant assessment reports. The accounts and passwords shown in the lab evidence are synthetic test data. Before any wider publication, confirm that screenshots contain no operational credentials, reusable session tokens, or information belonging to real people.
+
+## Ethical use
+
+- Test only Probe Shop or systems for which explicit authorisation has been granted.
+- Use synthetic accounts and test data.
+- Do not use the lab to target real services or real customer accounts.
+- Use synthetic accounts and data; check screenshots for operational secrets and reusable session tokens before wider publication.
+- Treat the application as an educational environment, not a production e-commerce service.
+
+## Repository layout
 
 ```text
-                  LEARNER / ASSESSOR
-                         |
-                         |
-              +----------+----------+
-              |                     |
-              v                     v
-     GITHUB PAGES              BURP SUITE
-     Academy Website           Community Edition
-              |                     |
-              |                     |
-              v                     |
-       Learning Materials            |
-       Security Lessons              |
-       Lab Instructions              |
-              |                     |
-              v                     v
-           LAB LINK ----------> CLOUDFLARE PAGES
-                                    |
-                                    v
-                             PROBE WEB APPLICATION
-                                    |
-                                    v
-                           CLOUDFLARE PAGES
-                               FUNCTIONS
-                                    |
-                                    v
-                             CLOUDFLARE D1
-                                DATABASE
+.
+├── academy/
+│   ├── index.html
+│   ├── about.html
+│   ├── css/
+│   ├── js/
+│   ├── vulnerabilities/
+│   │   ├── index.html
+│   │   ├── authentication-weaknesses.html
+│   │   ├── idor.html
+│   │   ├── information-disclosure.html
+│   │   └── rate-limiting-race-condition.html
+│   └── probe/
+│       ├── index.html
+│       ├── products.html
+│       ├── product.html
+│       ├── login.html
+│       ├── register.html
+│       ├── cart.html
+│       ├── checkout.html
+│       ├── account.html
+│       ├── orders.html
+│       ├── css/
+│       ├── js/
+│       │   ├── main.js
+│       │   ├── auth.js
+│       │   ├── session.js
+│       │   ├── product.js
+│       │   └── catalogue.js
+│       ├── admin/
+│       │   ├── login.html
+│       │   ├── index.html
+│       │   ├── products.html
+│       │   ├── orders.html
+│       │   ├── customers.html
+│       │   └── reviews.html
+│       └── functions/
+│           ├── _utils/
+│           └── api/
+│               ├── auth/
+│               ├── admin/
+│               ├── cart.js
+│               ├── checkout.js
+│               ├── health.js
+│               ├── orders.js
+│               ├── products.js
+│               └── reviews.js
+├── .github/
+│   └── workflows/
+└── README.md
 ```
 
-### Hosting Arrangement
+## Project progress
 
-**Academy website – GitHub Pages**
+The project has established the connected Academy and Probe Shop components, deployed both websites, connected the Probe Shop API to D1, implemented the core customer shopping journey, and built an administrator area.
 
-The educational platform will be hosted using GitHub Pages. This provides a publicly accessible website through GitHub's standard hosting address.
+The four current assessment areas have been tested and documented. The five selected original evidence images are connected to the four assessment reports. Remaining documentation work includes a final accuracy review and capturing a dedicated screenshot of the HTTP 429 follow-up response if that result is to be illustrated visually.
 
-**Practical application – Cloudflare Pages**
+---
 
-Probe will be deployed separately using Cloudflare Pages, making the practical testing environment accessible through its Cloudflare-provided web address.
+<div align="center">
 
-**Backend – Cloudflare Pages Functions**
+**Security Assessment and Penetration Testing Academy**  
+Tech4Youth Advanced ICT Skills Training Programme · Cybersecurity  
+STREAM 1 · COHORT 1 · 2026
 
-Pages Functions will handle server-side application operations and API requests.
+*Capstone Project by Divinegift Ireogueche*
 
-**Database – Cloudflare D1**
-
-D1 will provide database storage for the practical application using SQLite.
-
-The academy website will link directly to the corresponding Probe practical exercises so learners can move from a lesson to its associated lab.
-
-This arrangement is intended to make the project accessible to tutors and assessors through web links without requiring them to clone the repository or install the application locally.
-
-## Practical Security Assessment
-
-The practical component will focus on identifying and understanding web application security weaknesses in a controlled environment.
-
-Proposed areas of investigation include:
-
-1. Username enumeration.
-2. Weak password authentication and inadequate login protections.
-3. Multi-factor authentication weaknesses.
-4. OTP verification vulnerabilities.
-5. Password reset vulnerabilities.
-6. Session management weaknesses.
-7. Authentication workflow and logic flaws.
-8. SQL injection affecting authentication.
-9. Client-side authentication weaknesses.
-
-The final practical exercise list and implementation details will be documented as the application develops.
-
-## Security Testing Tools
-
-### Burp Suite Community Edition
-
-Burp Suite Community Edition will be the primary practical web security testing tool.
-
-It will be used to:
-
-- Intercept HTTP requests and responses.
-- Inspect application traffic.
-- Modify requests for controlled security testing.
-- Examine authentication and session behaviour.
-- Investigate application responses.
-- Collect evidence of identified vulnerabilities.
-
-Testing will be restricted to the deliberately vulnerable application developed for this project and other explicitly authorised environments.
-
-## Project Methodology
-
-The project will follow a practical development and security assessment process:
-
-1. **Planning and requirements analysis:** Define the project objectives, scope and practical learning requirements.
-2. **Design:** Plan the academy structure, application features and system architecture.
-3. **Development:** Build the educational platform and practical vulnerable application.
-4. **Deployment:** Host the academy and practical application using the proposed hosting platforms.
-5. **Security testing:** Conduct controlled security assessments using Burp Suite Community Edition.
-6. **Vulnerability analysis:** Document the vulnerabilities, their root causes and potential impacts.
-7. **Remediation:** Explain and demonstrate appropriate security improvements.
-8. **Documentation and presentation:** Prepare testing evidence, findings, recommendations and project documentation.
-
-## Project Deliverables
-
-Expected project deliverables include:
-
-- A publicly accessible cybersecurity academy website.
-- A practical vulnerable web application.
-- Structured web application security learning materials.
-- Practical penetration testing exercises.
-- Burp Suite testing demonstrations.
-- Documented vulnerability findings.
-- Sanitised request and response evidence.
-- Security impact analysis.
-- Remediation recommendations.
-- Project documentation and final assessment presentation.
-
-## Ethical and Legal Considerations
-
-This project is developed for educational and cybersecurity training purposes.
-
-All practical security testing will be conducted against the deliberately vulnerable application developed for this project or other environments where explicit authorisation has been granted.
-
-The application will use synthetic accounts and test data. No unauthorised systems, real customer accounts or third-party applications will be targeted.
-
-## Project Status
-
-**Current stage:** Planning and initial repository setup.
-
-The technology stack, hosting arrangement, application features and practical exercises described as proposed are subject to implementation and testing.
-
-This section will be updated as the project progresses, with working links, screenshots, testing evidence and implementation details added when available.
-
-## Project Repository
-
-GitHub Repository:
-
-https://github.com/Ireogueche/authentication-security-academy
-
-## Academic Project Information
-
-**Project Title:** Security Assessment and Penetration Testing Academy – Divinegift Ireogueche's Cybersecurity Capstone Project
-
-**Programme:** Tech4Youth Advanced ICT Skills Training Programme
-
-**Training Track:** Cybersecurity
-
-**Project Category:** Cybersecurity / Web Application Security Assessment and Penetration Testing
-
-**Project Type:** Practical Capstone Project
-
-**Developer:** Divinegift Ireogueche
+</div>

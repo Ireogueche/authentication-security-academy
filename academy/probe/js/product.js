@@ -264,89 +264,150 @@ document.addEventListener("DOMContentLoaded", () => {
     window.location.search
   ).get("id");
 
-  const product = products[productId];
+  const genericProductArt = `
+    <svg viewBox="0 0 240 200" role="img"
+      aria-label="Product illustration">
+      <rect x="58" y="42" width="124" height="116" rx="18"
+        fill="#edf3f9" stroke="#8eb4dc" stroke-width="5"/>
+      <path d="M88 88h64M88 108h64M88 128h42"
+        stroke="#2563a6" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+  `;
 
-  if (!product) {
+  function showUnavailable(message) {
     if (productContent) productContent.hidden = true;
-    if (notFoundPanel) notFoundPanel.hidden = false;
-
-    document.title = "Product Not Found | Probe Shop";
+    if (notFoundPanel) {
+      notFoundPanel.hidden = false;
+      const description = notFoundPanel.querySelector("p");
+      if (description) description.textContent = message;
+    }
+    document.title = "Product Unavailable | Probe Shop";
     updateCartCount();
-    return;
   }
 
-  if (notFoundPanel) notFoundPanel.hidden = true;
-  if (productContent) productContent.hidden = false;
+  async function loadSelectedProduct() {
+    if (!productId) {
+      showUnavailable("No product was selected. Browse the catalogue to choose a product.");
+      return;
+    }
 
-  document.title = `${product.name} | Probe Shop`;
+    try {
+      const response = await fetch("/api/products", {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
 
-  productName.textContent = product.name;
-  productCategory.textContent = product.category;
-  productPrice.textContent = formatPrice(product.price);
-  productDescription.textContent = product.description;
-  breadcrumbName.textContent = product.name;
+      if (!response.ok) {
+        throw new Error("The product catalogue could not be loaded. Please try again.");
+      }
 
-  // Product illustrations are fixed, developer-authored SVG markup.
-  productArt.innerHTML = product.art;
+      const data = await response.json();
+      if (!data || data.success !== true || !Array.isArray(data.products)) {
+        throw new Error("The product catalogue returned an unexpected response.");
+      }
 
-  // Build the product highlight list safely.
-  productFeatures.textContent = "";
+      // D1 is the source of truth for current names, descriptions, prices and stock.
+      data.products.forEach(item => {
+        const id = String(item.id || "").trim();
+        if (!id) return;
 
-  product.features.forEach(feature => {
-    const item = document.createElement("li");
-    item.textContent = feature;
-    productFeatures.appendChild(item);
-  });
+        const existingPresentation = products[id] || {};
+        products[id] = {
+          ...existingPresentation,
+          id,
+          name: String(item.name || ""),
+          price: Number(item.price),
+          category: String(item.category || ""),
+          description: String(item.description || ""),
+          stock: Number(item.stock),
+          image: item.image || null,
+          features: existingPresentation.features || [],
+          art: existingPresentation.art || genericProductArt
+        };
+      });
 
-  updateCartCount();
-
-
-  // =====================================
-  // ADD SELECTED PRODUCT TO CART
-  // =====================================
-
-  if (addButton) {
-    addButton.addEventListener("click", () => {
-      const requestedQuantity = Number(quantityInput.value);
-
-      if (
-        !Number.isInteger(requestedQuantity) ||
-        requestedQuantity < 1 ||
-        requestedQuantity > 99
-      ) {
-        cartMessage.textContent =
-          "Choose a quantity between 1 and 99.";
+      const product = products[productId];
+      if (!product || !Number.isFinite(product.price) || product.price < 0) {
+        showUnavailable("We couldn't find this product in the current catalogue. It may have been removed.");
         return;
       }
 
-      const cart = readCart();
-      const existingItem = cart.find(
-        item => item.id === productId
-      );
+      if (notFoundPanel) notFoundPanel.hidden = true;
+      if (productContent) productContent.hidden = false;
 
-      if (existingItem) {
-        existingItem.quantity += requestedQuantity;
-      } else {
-        cart.push({
-          id: productId,
-          quantity: requestedQuantity
+      document.title = `${product.name} | Probe Shop`;
+      productName.textContent = product.name;
+      productCategory.textContent = product.category;
+      productPrice.textContent = formatPrice(product.price);
+      productDescription.textContent = product.description || "Product details are not currently available.";
+      breadcrumbName.textContent = product.name;
+
+      // Product illustrations are fixed, developer-authored SVG markup.
+      productArt.innerHTML = product.art;
+
+      productFeatures.textContent = "";
+      product.features.forEach(feature => {
+        const item = document.createElement("li");
+        item.textContent = feature;
+        productFeatures.appendChild(item);
+      });
+
+      const stock = Number(product.stock);
+      if (quantityInput && Number.isFinite(stock)) {
+        quantityInput.max = String(Math.min(99, Math.max(1, stock)));
+      }
+      if (addButton && Number.isFinite(stock) && stock <= 0) {
+        addButton.disabled = true;
+        addButton.textContent = "Out of Stock";
+      }
+
+      updateCartCount();
+
+      if (addButton) {
+        addButton.addEventListener("click", async () => {
+          const requestedQuantity = Number(quantityInput.value);
+          const currentStock = Number(product.stock);
+
+          if (
+            !Number.isInteger(requestedQuantity) ||
+            requestedQuantity < 1 ||
+            requestedQuantity > 99 ||
+            !Number.isFinite(currentStock) ||
+            requestedQuantity > currentStock
+          ) {
+            cartMessage.textContent = Number.isFinite(currentStock) && currentStock <= 0
+              ? "This product is currently out of stock."
+              : `Choose a quantity between 1 and ${Math.min(99, Math.max(0, currentStock))}.`;
+            return;
+          }
+
+          if (!window.ProbeShopCart || typeof window.ProbeShopCart.addItem !== "function") {
+            cartMessage.textContent = "The cart service is unavailable. Please refresh and try again.";
+            return;
+          }
+
+          addButton.disabled = true;
+          const originalLabel = addButton.textContent;
+          addButton.textContent = "Adding...";
+
+          try {
+            const result = await window.ProbeShopCart.addItem(productId, requestedQuantity);
+            cartMessage.textContent = result.message || (
+              result.success ? `${product.name} added to your cart.` : "Your cart could not be updated."
+            );
+          } catch (error) {
+            cartMessage.textContent = "Your cart could not be updated. Please try again.";
+          } finally {
+            addButton.disabled = currentStock <= 0;
+            addButton.textContent = currentStock <= 0 ? "Out of Stock" : originalLabel;
+          }
         });
       }
-
-      try {
-        localStorage.setItem(
-          "probeShopCart",
-          JSON.stringify(cart)
-        );
-
-        updateCartCount();
-
-        cartMessage.textContent =
-          `${product.name} added to your cart.`;
-      } catch (error) {
-        cartMessage.textContent =
-          "Your cart could not be updated. Please try again.";
-      }
-    });
+    } catch (error) {
+      showUnavailable(error.message || "The product could not be loaded. Please try again.");
+    }
   }
+
+  loadSelectedProduct();
 });

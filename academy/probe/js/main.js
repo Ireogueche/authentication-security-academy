@@ -48,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let cartItems = [];
   let isAuthenticated = false;
   let cartReady = false;
+  let cartInitialization = Promise.resolve();
 
   const CART_STORAGE_KEY = "probeShopCart";
 
@@ -1410,6 +1411,63 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =====================================
+  // Expose the shared cart flow to the product-detail page so signed-in
+  // customers save additions to D1 rather than browser storage.
+  window.ProbeShopCart = {
+    addItem: async (productId, quantity) => {
+      await cartInitialization;
+
+      if (!cartReady) {
+        return {
+          success: false,
+          message: "Your cart is not ready yet. Please refresh and try again."
+        };
+      }
+
+      const product = products[productId];
+      const requestedQuantity = Number(quantity);
+      const stock = Number(product && product.stock);
+
+      if (!product || !Number.isInteger(requestedQuantity) || requestedQuantity < 1) {
+        return { success: false, message: "Choose a valid quantity." };
+      }
+
+      if (!Number.isFinite(stock) || stock <= 0) {
+        return { success: false, message: "This product is currently out of stock." };
+      }
+
+      const cart = getCart().map(item => ({ ...item }));
+      const existingItem = cart.find(item => item.id === productId);
+      const alreadyInCart = existingItem ? existingItem.quantity : 0;
+
+      if (alreadyInCart + requestedQuantity > stock) {
+        return {
+          success: false,
+          message: `Only ${stock} item(s) are currently in stock.`
+        };
+      }
+
+      if (existingItem) {
+        existingItem.quantity += requestedQuantity;
+      } else {
+        cart.push({ id: productId, quantity: requestedQuantity });
+      }
+
+      const result = await saveCart(cart);
+      if (!result.success) return result;
+
+      updateCartCount();
+      renderCart();
+      renderCheckout();
+      renderAccount();
+
+      return {
+        success: true,
+        message: `${product.name} added to your cart.`
+      };
+    }
+  };
+
   // INITIAL PAGE UPDATES
   // =====================================
 
@@ -1420,7 +1478,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderAccount();
 
   // Load the catalogue before merging carts so stock limits are known.
-  loadProductsFromAPI().then(async () => {
+  cartInitialization = loadProductsFromAPI().then(async () => {
     await initializeCart();
   });
 
