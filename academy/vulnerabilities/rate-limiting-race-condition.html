@@ -365,7 +365,95 @@
       </section>
 
       <section class="report-section">
-        <h2>8. Assessment Summary</h2>
+        <h2>8. Technical Analysis and Verification</h2>
+        <h3>How the Race Window Appears</h3>
+        <ol>
+          <li>Several login requests arrive close together for the same test account and client address.</li>
+          <li>Each request checks the current failed-attempt count.</li>
+          <li>If those checks run before any request records its failure, each may observe the same older count.</li>
+          <li>The requests then record their failures, allowing the total to move beyond the intended threshold.</li>
+        </ol>
+        <p>
+          This is a time-of-check to time-of-use problem. The
+          individual count query may be correct when it runs, but
+          the overall check-then-record workflow is unsafe when
+          multiple requests can execute it concurrently.
+        </p>
+        <h3>Reading the Two Evidence Types</h3>
+        <p>
+          The D1 query output in the report shows eight failed-login
+          records associated with the test identity and address in
+          the observed time window. It supports the count comparison
+          against the configured threshold of five. It does not,
+          by itself, show how the HTTP requests were scheduled.
+        </p>
+        <p>
+          A separate Burp Suite parallel-send capture exists in the
+          original evidence archive. It demonstrates the concurrent
+          request workflow and shows an HTTP 401 response for a
+          rejected login. HTTP 401 means the credentials were not
+          accepted; it does not mean the rate limit was triggered.
+          That source capture contains the test login value in its
+          request body, so it is not reproduced in this public report
+          until a sanitised publication copy is prepared.
+        </p>
+        <p>
+          The assessment notes also record a later HTTP 429 response.
+          That status is the expected signal for a rate-limit
+          rejection, but the supplied screenshot set does not include
+          a clear capture of that response. The report therefore
+          distinguishes the recorded observation from the screenshot
+          evidence rather than presenting the D1 image as proof of
+          an HTTP 429 response.
+        </p>
+        <h3>What an Effective Test Should Compare</h3>
+        <ul>
+          <li>A sequential baseline, where attempts are sent one after another.</li>
+          <li>A concurrent run, where several requests are released together.</li>
+          <li>The HTTP status and response body for every request.</li>
+          <li>The number and timestamps of failed-attempt records written to the database.</li>
+          <li>The behaviour of the next request after the configured threshold has been reached.</li>
+        </ul>
+      </section>
+
+      <section class="report-section">
+        <h2>9. Defensive Implementation and Retesting</h2>
+        <h3>Make the Limit Decision Atomic</h3>
+        <p>
+          The operation that reserves or records an attempt must be
+          coordinated with the limit check. Use a database transaction,
+          conditional update, atomic counter or another concurrency-safe
+          mechanism supported by the application's storage layer.
+          The design must ensure that two requests cannot both pass
+          based on the same stale count.
+        </p>
+        <h3>Additional Controls</h3>
+        <ul>
+          <li>Apply limits using a considered combination of account and network identifiers.</li>
+          <li>Return HTTP 429 when a request is actually rejected because the limit has been reached.</li>
+          <li>Where appropriate, include a meaningful Retry-After value.</li>
+          <li>Monitor bursts of authentication failures and suspicious distributed patterns.</li>
+          <li>Keep the rate-limit decision consistent across application instances.</li>
+        </ul>
+        <h3>Regression Test Expectations</h3>
+        <p>
+          After remediation, repeat both sequential and concurrent
+          tests. The number of accepted attempts must not exceed the
+          configured policy because of request timing. Verify the
+          database state as well as the HTTP responses, and confirm
+          that normal login attempts still work when the account is
+          below the limit.
+        </p>
+        <div class="finding-note">
+          <p><strong>Key lesson:</strong> Rate limiting is a
+          concurrency-control problem as well as a request-counting
+          problem. A correct threshold is ineffective if concurrent
+          requests can all pass the check before the counter changes.</p>
+        </div>
+      </section>
+
+      <section class="report-section">
+        <h2>10. Assessment Summary</h2>
         <div class="finding-note">
           <p><strong>Finding:</strong> Rate Limiting Race Condition</p>
           <p><strong>Location:</strong> POST /api/auth/login</p>
