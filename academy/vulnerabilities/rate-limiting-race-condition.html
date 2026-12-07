@@ -283,16 +283,11 @@
         </figure>
 
         <figure class="evidence-figure" style="margin:24px 0;">
-          <img src="../assets/evidence/original-source/071-source-image.png" alt="Burp Suite parallel login request and representative HTTP 401 failed-login response from the controlled concurrency test." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
-          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Burp Suite capture from the parallel-request test. It shows a representative failed-login HTTP 401 response; this is not the separate HTTP 429 rate-limit response mentioned in the written test notes.</figcaption>
+          <img src="../assets/evidence/publication/071-source-image-redacted.svg" alt="Burp Suite parallel login request and representative HTTP 401 failed-login response from the controlled concurrency test." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Burp Suite capture from the parallel-request test. The request body is masked in this publication copy. It shows a representative failed-login HTTP 401 response, not the separate HTTP 429 rate-limit response mentioned in the written test notes.</figcaption>
         </figure>
         <p>
-          The second capture previously considered for this section
-          is a representative HTTP 401 failed-login response. It does
-          not show the rate-limit rejection and does not independently
-          demonstrate the race condition, so it is intentionally not
-          repeated here. The D1 record set is the more useful,
-          non-duplicative evidence for this finding.
+          The Burp capture is included as supplementary context for the parallel-request workflow. Its representative HTTP 401 response means the credentials were rejected; it does not show a rate-limit rejection and does not independently prove the race condition. The D1 record set is the primary evidence for the observed attempt count.
         </p>
         <h3>How to Read This Evidence</h3>
         <p>
@@ -398,9 +393,9 @@
           request workflow and shows an HTTP 401 response for a
           rejected login. HTTP 401 means the credentials were not
           accepted; it does not mean the rate limit was triggered.
-          That source capture contains the test login value in its
-          request body, so it is not reproduced in this public report
-          until a sanitised publication copy is prepared.
+          The public report uses a separate publication copy with the test
+          request body masked. The original source capture remains
+          preserved in the evidence archive.
         </p>
         <p>
           The assessment notes also record a later HTTP 429 response.
