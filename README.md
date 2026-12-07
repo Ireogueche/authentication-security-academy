@@ -109,14 +109,14 @@ Burp Suite Community Edition supports the practical assessment work, including:
 - Observing concurrent request behaviour
 - Capturing evidence for the assessment reports
 
-Evidence published in the Academy is reviewed to remove session tokens and unnecessary identifying information. Screenshots are placed alongside the relevant explanation so the reader can understand what was tested and what the result demonstrates.
+The 86 original screenshots are retained unchanged in `academy/assets/evidence/original-source/`. Five selected source images are embedded directly in the relevant assessment reports. The accounts and passwords shown in the lab evidence are synthetic test data. Before any wider publication, confirm that screenshots contain no operational credentials, reusable session tokens, or information belonging to real people.
 
 ## Ethical use
 
 - Test only Probe Shop or systems for which explicit authorisation has been granted.
 - Use synthetic accounts and test data.
 - Do not use the lab to target real services or real customer accounts.
-- Redact session tokens and sensitive identifiers before publishing evidence.
+- Use synthetic accounts and data; check screenshots for operational secrets and reusable session tokens before wider publication.
 - Treat the application as an educational environment, not a production e-commerce service.
 
 ## Repository layout
@@ -178,7 +178,7 @@ Evidence published in the Academy is reviewed to remove session tokens and unnec
 
 The project has established the connected Academy and Probe Shop components, deployed both websites, connected the Probe Shop API to D1, implemented the core customer shopping journey, and built an administrator area.
 
-The four current assessment areas have been tested and documented. The next documentation milestone is to complete the integration of the redacted evidence images into their corresponding report pages, followed by a final review of the project presentation.
+The four current assessment areas have been tested and documented. The five selected original evidence images are connected to the four assessment reports. Remaining documentation work includes a final accuracy review and capturing a dedicated screenshot of the HTTP 429 follow-up response if that result is to be illustrated visually.
 
 ---
 
