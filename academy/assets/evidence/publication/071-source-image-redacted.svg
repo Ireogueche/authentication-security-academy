@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Burp Suite parallel login request with test credentials redacted</title>
+  <desc id="desc">Publication copy of screenshot 071. The request body containing the test email and password is covered by an opaque redaction block. The HTTP 401 response remains visible.</desc>
+  <image x="0" y="0" width="1600" height="900" xlink:href="../original-source/071-source-image.png"/>
+  <rect x="78" y="525" width="355" height="78" fill="#111827"/>
+  <text x="255" y="570" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="16" font-weight="700">TEST CREDENTIALS REDACTED</text>
+</svg>
