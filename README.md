@@ -146,6 +146,11 @@ Evidence published in the Academy is reviewed to remove session tokens and unnec
 │       ├── orders.html
 │       ├── css/
 │       ├── js/
+│       │   ├── main.js
+│       │   ├── auth.js
+│       │   ├── session.js
+│       │   ├── product.js
+│       │   └── catalogue.js
 │       ├── admin/
 │       │   ├── login.html
 │       │   ├── index.html
@@ -157,7 +162,13 @@ Evidence published in the Academy is reviewed to remove session tokens and unnec
 │           ├── _utils/
 │           └── api/
 │               ├── auth/
-│               └── admin/
+│               ├── admin/
+│               ├── cart.js
+│               ├── checkout.js
+│               ├── health.js
+│               ├── orders.js
+│               ├── products.js
+│               └── reviews.js
 ├── .github/
 │   └── workflows/
 └── README.md
