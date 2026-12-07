@@ -253,8 +253,31 @@
         </div>
         <figure class="evidence-figure" style="margin:24px 0;">
           <img src="../assets/evidence/original-source/028-source-image.png" alt="Burp Suite request using a different order identifier and response returning order information." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
-          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Modified order identifier returned another synthetic test customer's order in the controlled Probe Shop environment.</figcaption>
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Primary evidence: the request uses a different order identifier and the response returns that other synthetic test customer's order data.</figcaption>
         </figure>
+        <h3>How to Read This Evidence</h3>
+        <p>
+          The important comparison is between the authenticated
+          customer's identity and the order identifier supplied in
+          the request. The server returned the requested record even
+          though it belonged to a different test customer. This shows
+          that being signed in was checked, but the relationship
+          between the signed-in user and the requested order was not
+          enforced.
+        </p>
+        <div class="finding-note">
+          <p><strong>Learning principle:</strong> Authentication
+          establishes who is making a request; authorisation decides
+          whether that identity may access the particular object.
+          Every API operation that reads or changes an object must
+          perform a server-side ownership or permission check.</p>
+        </div>
+        <p>
+          A secure implementation scopes the database lookup to both
+          the requested order ID and the authenticated customer's ID.
+          Changing an identifier in a request must never grant access
+          to another user's record.
+        </p>
       </section>
 
       <section class="report-section">
