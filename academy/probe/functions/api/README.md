@@ -6,9 +6,9 @@ Cloudflare Pages Functions for the Probe Shop storefront and administrator area.
 
 Bind the Cloudflare D1 database to the Pages project using the binding name `DB`. The API expects the application tables for customers, products, carts, orders, order items, customer sessions, administrators, administrator sessions, reviews, and login attempts.
 
-The administrator setup endpoint also requires the Pages secret `ADMIN_SETUP_KEY`. It is used only to create the initial administrator account. Setup closes after an administrator already exists.
+The administrator setup endpoint also requires the Pages secret `ADMIN_SETUP_KEY`. It is used only to create the initial administrator account. Setup closes after an administrator already exists. Do not commit this secret or expose it in client-side code.
 
-All API routes are same-origin with the Probe Shop frontend. Customer and administrator sessions use separate HttpOnly, Secure, SameSite=Lax cookies.
+All API routes are same-origin with the Probe Shop frontend. Customer and administrator sessions use separate `HttpOnly`, `Secure`, `SameSite=Lax` cookies. These cookie attributes reduce client-side access and cross-site request exposure; they do not replace server-side authorisation checks.
 
 ## Customer routes
 
@@ -37,7 +37,10 @@ Checkout is enforced server-side and requires an authenticated customer. Custome
 | `POST /api/admin/login` | Authenticate an administrator |
 | `POST /api/admin/logout` | End the administrator session |
 | `GET /api/admin/me` | Check the current administrator session |
-| `/api/admin/products` | Retrieve and manage catalogue products |
+| `GET /api/admin/products` | List catalogue products |
+| `POST /api/admin/products` | Create a catalogue product |
+| `PUT /api/admin/products` | Update a catalogue product |
+| `DELETE /api/admin/products` | Delete a catalogue product |
 | `/api/admin/orders` | View and manage orders |
 | `/api/admin/customers` | View customer records |
 | `/api/admin/reviews` | Moderate customer reviews |
