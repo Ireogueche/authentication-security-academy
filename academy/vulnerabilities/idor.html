@@ -309,7 +309,83 @@
       </section>
 
       <section class="report-section">
-        <h2>7. Assessment Summary</h2>
+        <h2>7. Deeper Technical Analysis</h2>
+        <h3>Why an Identifier Is Not an Access Control</h3>
+        <p>
+          An order identifier is a reference to an object, not proof
+          that the requester is entitled to read it. Identifiers may
+          be sequential, random or otherwise difficult to guess; none
+          of those formats replaces an authorisation check. If the
+          server accepts an object ID and returns the matching record
+          without checking the authenticated user's permissions, the
+          endpoint remains vulnerable.
+        </p>
+        <h3>Expected Authorisation Decision</h3>
+        <p>
+          For every order request, the server should derive the
+          customer identity from the validated session and verify
+          that the requested order belongs to that customer or that
+          the user has another explicitly authorised role. The
+          ownership decision must happen on the server for every
+          request, including API calls made outside the normal
+          browser interface.
+        </p>
+        <div class="code-example">
+          SELECT id, status, total, shipping_address
+          FROM orders
+          WHERE id = ? AND customer_id = ?;
+        </div>
+        <p>
+          This illustrates scoping the lookup by both the requested
+          order and the authenticated customer. The customer ID must
+          come from trusted server-side session context, not from a
+          customer ID supplied by the browser.
+        </p>
+        <h3>Controlled Verification Checklist</h3>
+        <ol>
+          <li>Sign in as synthetic Customer A and record an order that belongs to A.</li>
+          <li>Confirm that A can retrieve that own order.</li>
+          <li>Sign in as synthetic Customer B and identify a separate test order.</li>
+          <li>While authenticated as A, change only the order identifier to B's test order identifier.</li>
+          <li>Verify that the server denies access and does not return B's order fields.</li>
+          <li>Repeat the check for read, update, cancellation and other object-level operations where applicable.</li>
+        </ol>
+        <p>
+          A secure denial may use an appropriate 403 or 404 response,
+          depending on the application's design. The essential
+          requirement is that the response does not disclose the
+          protected object to an unauthorised user.
+        </p>
+      </section>
+
+      <section class="report-section">
+        <h2>8. Remediation Validation and Lessons</h2>
+        <h3>Common Incomplete Fixes</h3>
+        <ul>
+          <li>Hiding another customer's order in the front-end while leaving the API accessible.</li>
+          <li>Changing sequential IDs to random identifiers without enforcing ownership.</li>
+          <li>Checking ownership on the page load but not on the API endpoint.</li>
+          <li>Protecting order reads but overlooking updates, downloads or cancellation actions.</li>
+        </ul>
+        <h3>Regression Tests</h3>
+        <p>
+          Add automated tests for both permitted and denied access.
+          Customer A should be able to retrieve A's order; Customer A
+          should not be able to retrieve, modify or cancel Customer
+          B's order. Include tests for unauthenticated requests and
+          for any administrative role that is intentionally allowed
+          to access customer orders.
+        </p>
+        <div class="finding-note">
+          <p><strong>Key lesson:</strong> Object-level authorisation
+          must be evaluated at the point where the server reads or
+          changes the object. A valid login session is not a blanket
+          permission to access every record.</p>
+        </div>
+      </section>
+
+      <section class="report-section">
+        <h2>9. Assessment Summary</h2>
         <div class="finding-note">
           <p><strong>Finding:</strong> Insecure Direct Object Reference (IDOR)</p>
           <p><strong>Location:</strong> Probe Shop orders API</p>
