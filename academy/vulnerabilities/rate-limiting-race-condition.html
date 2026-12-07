@@ -278,11 +278,13 @@
         </div>
 
         <figure class="evidence-figure" style="margin:24px 0;">
-          <div style="position:relative;width:100%;line-height:0;border:1px solid #dce4ed;border-radius:10px;overflow:hidden;">
-            <img src="../assets/evidence/original-source/079-source-image.png" alt="D1 query output showing eight failed login attempt records; the IP-address column is covered in this published report view." loading="lazy" style="display:block;width:100%;height:auto;">
-            <div aria-label="IP address redacted" style="position:absolute;left:28.3%;top:38.2%;width:11.3%;height:45%;background:#fff;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;color:#475569;font:600 clamp(7px,1vw,13px)/1.2 Arial,sans-serif;letter-spacing:.04em;">REDACTED</div>
-          </div>
-          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">D1 query output shows repeated failed-login records and timestamps. The IP-address column is masked in the report image to avoid publishing the test client's address.</figcaption>
+          <img src="../assets/evidence/original-source/079-source-image.png" alt="Original D1 query output showing eight failed login attempt records and timestamps." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">D1 query output supplied as assessment evidence, showing eight failed-login records and their timestamps. The screenshot is displayed without additional masking or image edits.</figcaption>
+        </figure>
+
+        <figure class="evidence-figure" style="margin:24px 0;">
+          <img src="../assets/evidence/original-source/071-source-image.png" alt="Burp Suite parallel login request and representative HTTP 401 failed-login response from the controlled concurrency test." loading="lazy" style="display:block;width:100%;height:auto;border:1px solid #dce4ed;border-radius:10px;">
+          <figcaption style="margin-top:9px;color:#68778a;font-size:.9rem;line-height:1.6;">Burp Suite capture from the parallel-request test. It shows a representative failed-login HTTP 401 response; this is not the separate HTTP 429 rate-limit response mentioned in the written test notes.</figcaption>
         </figure>
         <p>
           The second capture previously considered for this section

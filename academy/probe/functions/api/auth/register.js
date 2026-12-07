@@ -37,14 +37,11 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // INTENTIONAL LAB WEAKNESS:
-    // Short passwords are accepted.
-    // No complexity or common-password screening is performed.
-    if (password.length < 4 || password.length > 128) {
+    if (password.length < 10 || password.length > 128) {
       return Response.json(
         {
           success: false,
-          message: "Password must contain between 4 and 128 characters."
+          message: "Password must contain between 10 and 128 characters."
         },
         { status: 400 }
       );

@@ -1,1 +1,76 @@
-<!-- About page for the Security Assessment and Penetration Testing Academy -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="About the Security Assessment and Penetration Testing Academy capstone project.">
+  <title>About the Project | Security Assessment and Penetration Testing Academy</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .about-hero { padding: 64px 20px; background: #edf3f9; }
+    .about-hero .container, .about-content { max-width: 900px; margin: 0 auto; }
+    .about-hero .eyebrow { color: #2563a6; font-size: .82rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .about-hero h1 { margin: 14px 0; color: #142b49; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; }
+    .about-hero p, .about-content p { color: #68778a; line-height: 1.8; }
+    .about-content { padding: 48px 24px 76px; }
+    .about-content h2 { margin: 32px 0 12px; color: #142b49; font-size: 1.4rem; }
+    .project-details { margin-top: 24px; padding: 22px; border-left: 4px solid #2563a6; border-radius: 8px; background: #edf3f9; }
+    .project-details p { margin: 8px 0; }
+    .about-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .about-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 18px; border: 1px solid #2563a6; border-radius: 8px; background: #2563a6; color: white; font-weight: 700; text-decoration: none; }
+    .about-actions a.secondary { background: white; color: #2563a6; }
+    @media (max-width: 600px) { .about-content { padding: 36px 20px 56px; } .about-actions { flex-direction: column; } .about-actions a { width: 100%; } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container">
+      <a class="logo" href="index.html">Security Assessment Academy</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="vulnerabilities/index.html">Vulnerabilities</a>
+          <a href="https://authentication-security-academy.pages.dev/" target="_blank" rel="noopener noreferrer">Probe Shop</a>
+          <a href="about.html" aria-current="page">About</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="about-hero">
+      <div class="container">
+        <p class="eyebrow">Project Information</p>
+        <h1>About the Academy</h1>
+        <p>The Security Assessment and Penetration Testing Academy is a practical cybersecurity capstone focused on assessing web application security, documenting verified findings, and explaining how weaknesses can be addressed.</p>
+      </div>
+    </section>
+    <article class="about-content">
+      <h2>Two connected components</h2>
+      <p><strong>The Academy</strong> provides the learning material and assessment reports. Each report describes the weakness, how it was tested, the observed evidence, its potential impact, and recommended remediation.</p>
+      <p><strong>Probe Shop</strong> is a fictional, deliberately vulnerable e-commerce application built as the controlled practical environment for the assessments. It provides realistic customer and administrator workflows for authorised testing.</p>
+      <h2>Project details</h2>
+      <div class="project-details">
+        <p><strong>Project type:</strong> Capstone Project</p>
+        <p><strong>Programme:</strong> Tech4Youth Advanced ICT Skills Training Programme</p>
+        <p><strong>Training track:</strong> Cybersecurity</p>
+        <p><strong>Cohort:</strong> STREAM 1 · COHORT 1 · 2026</p>
+        <p><strong>Developer:</strong> Divinegift Ireogueche</p>
+      </div>
+      <h2>Assessment approach</h2>
+      <p>Testing is performed against the project's own lab using synthetic accounts and data. Burp Suite Community Edition is used to inspect and modify requests, observe responses, and collect evidence. Published evidence is reviewed to remove session tokens and unnecessary identifying information.</p>
+      <p>Probe Shop is intentionally vulnerable for educational purposes. It is not a production store and must not be used with real customer information or for testing systems without explicit authorisation.</p>
+      <div class="about-actions">
+        <a href="vulnerabilities/index.html">Explore Assessments</a>
+        <a class="secondary" href="https://authentication-security-academy.pages.dev/" target="_blank" rel="noopener noreferrer">Launch Probe Shop</a>
+      </div>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <p>Security Assessment and Penetration Testing Academy</p>
+      <p>Tech4Youth Advanced ICT Skills Training Programme · Cybersecurity · STREAM 1 · COHORT 1 · 2026</p>
+    </div>
+  </footer>
+  <script src="js/main.js"></script>
+</body>
+</html>
