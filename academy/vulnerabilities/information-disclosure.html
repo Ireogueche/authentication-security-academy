@@ -304,7 +304,87 @@
       </section>
 
       <section class="report-section">
-        <h2>7. Assessment Summary</h2>
+        <h2>7. Data Exposure Analysis</h2>
+        <h3>Public Data Versus Private Data</h3>
+        <p>
+          A public reviews feature needs enough information to display
+          the review, but it does not need the reviewer's private
+          contact address. The fact that an email address is stored
+          beside a review in the database does not make it part of the
+          public review record. The API should deliberately separate
+          fields intended for public display from fields retained for
+          account management or internal operations.
+        </p>
+        <h3>Why Browser Presentation Is Not a Security Boundary</h3>
+        <p>
+          Hiding a field with CSS, omitting it from a visible page
+          component or preventing a user from opening a particular
+          screen does not protect data already returned by the API.
+          A caller can inspect the raw JSON response using browser
+          developer tools or an HTTP client. Data minimisation must
+          happen before the response leaves the server.
+        </p>
+        <h3>Example of a Safer Public Response Shape</h3>
+        <div class="code-example">
+          {
+            "id": 3,
+            "rating": 4,
+            "review_text": "Example public review",
+            "customer_name": "Public display name",
+            "created_at": "2026-12-04T19:39:40Z"
+          }
+        </div>
+        <p>
+          This illustrative response contains fields that support
+          the public review feature and omits customer_email. It is
+          an example of a safer response shape, not a claim that the
+          production endpoint has already been changed.
+        </p>
+        <h3>Controlled Verification Checklist</h3>
+        <ol>
+          <li>Request the Reviews API without an authenticated session.</li>
+          <li>Inspect the complete JSON response rather than only the rendered page.</li>
+          <li>Identify fields that are not required by the public feature.</li>
+          <li>Check whether those fields contain personal, account or internal information.</li>
+          <li>Repeat the test after remediation and confirm that unnecessary fields are absent.</li>
+        </ol>
+      </section>
+
+      <section class="report-section">
+        <h2>8. Remediation and Regression Testing</h2>
+        <h3>Use Explicit Response Objects</h3>
+        <p>
+          Build the public API response from an explicit list of
+          approved fields. Avoid returning complete database rows or
+          serialising an internal customer object and relying on the
+          front end to ignore sensitive properties. Separate public
+          and authenticated response schemas so future database
+          changes do not silently expand the public data set.
+        </p>
+        <h3>Review Related Endpoints</h3>
+        <ul>
+          <li>Check product, order, profile, review and search endpoints for unnecessary fields.</li>
+          <li>Verify that private account fields are returned only to authorised users.</li>
+          <li>Use appropriate cache controls for responses containing user-specific information.</li>
+          <li>Log access to sensitive data without recording passwords, session tokens or unnecessary personal details.</li>
+        </ul>
+        <h3>Regression Test the API Contract</h3>
+        <p>
+          Add automated tests that assert the public review response
+          contains the fields required by the feature and does not
+          contain customer_email or other private customer properties.
+          A negative assertion is useful here: it helps prevent a
+          later code change from reintroducing the exposed field.
+        </p>
+        <div class="finding-note">
+          <p><strong>Key lesson:</strong> Return the minimum data
+          required for the feature. Data that a public visitor does
+          not need should remain on the server.</p>
+        </div>
+      </section>
+
+      <section class="report-section">
+        <h2>9. Assessment Summary</h2>
         <div class="finding-note">
           <p><strong>Finding:</strong> Sensitive Information Disclosure</p>
           <p><strong>Related weakness:</strong> Excessive Data Exposure</p>
