@@ -145,6 +145,18 @@ document.addEventListener("DOMContentLoaded", () => {
         existingIds.add(product.id);
       });
 
+      grid.querySelectorAll(".catalogue-product").forEach(card => {
+        const addButton = card.querySelector(".catalogue-add-button");
+        if (!addButton || card.querySelector(".product-link")) return;
+
+        const details = document.createElement("a");
+        details.className = "product-link";
+        details.href = "product.html?id=" + encodeURIComponent(addButton.dataset.productId);
+        details.textContent = "View details →";
+        const info = card.querySelector(".catalogue-product-info");
+        if (info) info.appendChild(details);
+      });
+
       if (count) {
         count.textContent = data.products.length +
           (data.products.length === 1 ? " product" : " products");
