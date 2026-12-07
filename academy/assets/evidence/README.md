@@ -38,4 +38,18 @@ Keep all three where the original source material contains them. The database re
 
 ## Intake status
 
-The supplied source document contains 86 embedded screenshots. The contact sheets were reviewed and five supporting images were selected for the four reports. The selected images use opaque navy redactions; captions remain outside the screenshots. The selected set includes Intruder results, an IDOR request/response, the public Reviews API response, D1 attempt records, and a representative Burp response from the parallel test.\n\nA separate HTTP 429 follow-up response was not identifiable in the supplied screenshots. The report's recorded 429 observation remains in the written test notes, but a screenshot of that response should be captured before presenting it as image evidence. The five redacted image files are prepared for addition to this branch.
+The supplied source document contains 86 embedded screenshots. All 86 original PNG files are retained unchanged under `original-source/`.
+
+Five source images are now connected directly to the four assessment reports:
+
+| Report | Source image |
+|---|---|
+| Authentication weaknesses | `064-source-image.png` |
+| Broken access control — IDOR | `028-source-image.png` |
+| Sensitive information disclosure | `086-source-image.png` |
+| Rate-limiting race condition — D1 records | `079-source-image.png` |
+| Rate-limiting race condition — parallel response | `071-source-image.png` |
+
+The report pages reference these original files directly. No separate redacted derivatives are claimed to exist. The source screenshots represent the controlled Probe Shop test environment; verify that all displayed account data is synthetic before external publication.
+
+A separate HTTP 429 follow-up response was not identifiable in the supplied screenshots. The report's recorded 429 observation remains in the written test notes, but a screenshot of that response should be captured before presenting it as image evidence.
