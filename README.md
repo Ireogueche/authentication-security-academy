@@ -104,6 +104,32 @@ The application is fictional and intended for authorised exercises only. It uses
 
 The tool is used to test the lab's behaviour, not to imply that a scanner or automated tool independently proves a vulnerability.
 
+### Languages, tools & rationale
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=html,css,js,git,github,cloudflare" alt="HTML, CSS, JavaScript, Git, GitHub and Cloudflare icons" />
+
+<br/>
+
+<img src="https://img.shields.io/badge/Burp_Suite-Community_Edition-orange?style=flat-square&logo=burpsuite&logoColor=white" alt="Burp Suite Community Edition" />
+
+</div>
+
+| Language / tool | Why it is used here |
+|---|---|
+| **HTML5** | Structures the Academy pages and Probe Shop storefront. |
+| **CSS3** | Controls the layout, visual hierarchy, and responsive presentation. |
+| **JavaScript** | Powers browser interactions and the client-side application behaviour. |
+| **Burp Suite Community Edition** | Intercepts and examines HTTP traffic for hands-on request and response testing. |
+| **Cloudflare Pages** | Hosts the Probe Shop lab independently from the Academy. |
+| **Cloudflare Pages Functions** | Provides the server-side API routes behind the lab. |
+| **Cloudflare D1 (SQLite)** | Stores the lab's application data in a relational database. |
+| **Git & GitHub** | Track source changes, preserve project history, and manage the repository. |
+| **GitHub Pages** | Publishes the Academy and its assessment reports. |
+
+The stack keeps the frontend lightweight, gives the lab a server-side API and persistent data layer, and supports manual, evidence-led testing without presenting any one tool as proof of a finding.
+
 ## 05 / Assessment architecture
 
 ```mermaid
