@@ -5,7 +5,9 @@ A field dossier for web application security assessment.
 
 <div align="center">
 
-# 0xD1VINE / OFFENSIVE SECURITY
+<a href="https://ireogueche.github.io/authentication-security-academy/">
+  <img src="assets/0xdivine-header.svg" width="100%" alt="0xD1VINE — Offensive Security, animated neon field dossier header" />
+</a>
 
 ### WEB APPLICATION SECURITY · PENETRATION TESTING · TECHNICAL REPORTING
 
