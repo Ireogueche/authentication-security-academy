@@ -1,159 +1,153 @@
+<!--
+AUTHORISED LAB PORTFOLIO
+A field dossier for web application security assessment.
+-->
+
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=soft&color=0:17251F,48:526B4D,100:C18A45&height=220&section=header&text=SECURITY%20FIELD%20NOTES&fontSize=42&fontColor=F7F3E9&fontAlignY=40&desc=ASSESSMENT%20%2F%20EVIDENCE%20%2F%20REMEDIATION&descSize=14&descAlignY=64&font=Source%20Sans%203" width="100%" alt="Security Field Notes banner"/>
+# 0xD1VINE / OFFENSIVE SECURITY
+
+### WEB APPLICATION SECURITY · PENETRATION TESTING · TECHNICAL REPORTING
+
+**ASSESSMENT DOSSIER  /  2026  /  PROBE SHOP LAB**
 
 <br/>
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=14&duration=3200&pause=1000&color=D9B779&center=true&vCenter=true&width=760&lines=TEST+WITH+PURPOSE.;RECORD+WHAT+THE+EVIDENCE+SHOWS.;EXPLAIN+THE+RISK.+DOCUMENT+THE+FIX." alt="Security Field Notes introduction"/>
+[ACADEMY](https://ireogueche.github.io/authentication-security-academy/) &nbsp; ◈ &nbsp; [LIVE LAB](https://authentication-security-academy.pages.dev/) &nbsp; ◈ &nbsp; [FINDINGS INDEX](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/)
 
 <br/>
 
-![Discipline](https://img.shields.io/badge/DISCIPLINE-WEB%20APPLICATION%20SECURITY-526B4D?style=for-the-badge)
-![Format](https://img.shields.io/badge/FORMAT-PRACTICAL%20CAPSTONE-C18A45?style=for-the-badge)
-![Lab](https://img.shields.io/badge/LAB-PROBE%20SHOP-34483C?style=for-the-badge)
-![Testing](https://img.shields.io/badge/TESTING-BURP%20SUITE-8B6740?style=for-the-badge)
-
-**A practical security assessment academy documenting how web application weaknesses are tested, evidenced, explained, and remediated in a controlled learning environment.**
-
-[Open the Academy](https://ireogueche.github.io/authentication-security-academy/) · [Enter Probe Shop](https://authentication-security-academy.pages.dev/) · [Browse the Assessment Library](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/)
+`WEB / API` &nbsp; `BURP SUITE` &nbsp; `ACCESS CONTROL` &nbsp; `AUTHENTICATION` &nbsp; `EVIDENCE-LED`
 
 <br/>
 
-**Tech4Youth Advanced ICT Skills Training Programme**  
-Cybersecurity · STREAM 1 · COHORT 1 · 2026
+*An applied security-testing portfolio: map the behaviour, challenge the trust boundary, preserve the evidence, explain the impact.*
 
-**Capstone Project**  
-Developed by **Divinegift Ireogueche**
+<br/>
+
+**Divinegift Ireogueche**  
+Tech4Youth Advanced ICT Skills Training Programme · Cybersecurity  
+STREAM 1 / COHORT 1 / CAPSTONE PROJECT
 
 </div>
 
 ---
 
-## Project brief
+> **OPERATING PRINCIPLE**  
+> A security claim is only as strong as the evidence supporting it. This portfolio separates confirmed observations, test outcomes, interpretation, and remediation.
 
-The **Security Assessment and Penetration Testing Academy** is a practical cybersecurity capstone built around the assessment of web application security. It brings together a learning and reporting website with a separate, deliberately vulnerable application that provides a controlled place to perform the exercises.
+## 01 / Engagement overview
 
-The work is organised around a simple assessment discipline:
+The **Security Assessment and Penetration Testing Academy** is a practical web-application security capstone. It pairs a technical assessment library with **Probe Shop**, a fictional e-commerce application intentionally configured as a controlled testing target.
 
-1. Define the behaviour being examined.
-2. Test it within the authorised lab.
-3. Preserve the relevant request, response, and observation.
-4. Explain the security impact without overstating the evidence.
-5. Document practical remediation guidance.
+The work follows an evidence-led assessment cycle:
 
-The project has two connected parts:
+```text
+SCOPE  →  RECONNAISSANCE  →  TEST  →  VALIDATE  →  EVIDENCE  →  REPORT
+                                  |
+                            REMEDIATE
+```
 
-| Component | Role in the project |
+| Portfolio component | Function |
 |---|---|
-| **Security Assessment Academy** | Educational website containing the project material, assessment methodology, observations, evidence, impact discussion, and remediation guidance. |
-| **Probe Shop** | Fictional e-commerce application used as the practical testing environment for the security exercises. |
+| **Academy** | Publishes methodology, assessment write-ups, supporting evidence, impact analysis, and remediation guidance. |
+| **Probe Shop** | Supplies the deliberately vulnerable application and API used for practical exercises. |
+| **Assessment library** | Organises the four current reports by vulnerability class and observed outcome. |
 
-The Academy explains the assessment. Probe Shop supplies the application behaviour being assessed.
+## 02 / Selected assessment work
 
-## Start here
+The current portfolio contains four documented assessment areas. Open each report for its methodology and supporting material.
+
+| Finding | Security domain | Verified observation |
+|---|---|---|
+| [**Authentication weaknesses**](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/authentication-weaknesses.html) | Authentication / account discovery | Username enumeration confirmed. A separate four-payload password test recorded two HTTP 401 responses, one HTTP 200 response, and one request error without an HTTP status. |
+| [**Insecure direct object reference (IDOR)**](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/idor.html) | Broken access control | In the controlled test, one authenticated customer could retrieve another customer's order by changing the order identifier. |
+| [**Sensitive information disclosure**](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/information-disclosure.html) | API data exposure | Customer email addresses were returned by the public Reviews API in an unauthenticated response. |
+| [**Rate-limiting race condition**](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/rate-limiting-race-condition.html) | Authentication controls / concurrency | A non-atomic failed-attempt check was vulnerable in the controlled concurrent-login test. |
+
+**Reporting precision:** the password-guessing exercise is recorded as a controlled test, not promoted into a separate confirmed vulnerability. The reports distinguish the observed response from the security interpretation.
+
+## 03 / Lab environment
 
 <div align="center">
 
-| Resource | Purpose |
-|:---|:---|
-| [**Academy website**](https://ireogueche.github.io/authentication-security-academy/) | Project introduction and learning material |
-| [**Assessment library**](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/) | Browse the four documented assessment reports |
-| [**Probe Shop lab**](https://authentication-security-academy.pages.dev/) | Open the fictional application used for practical exercises |
+### PROBE SHOP
+**A deliberately vulnerable e-commerce target**
+
+[Launch the lab ↗](https://authentication-security-academy.pages.dev/)
 
 </div>
 
-## Assessment register
+Probe Shop models a small storefront with customer and administrator workflows:
 
-The current assessment library is divided into four reports. Each report describes the test focus and the outcome recorded in the controlled environment.
+- Product catalogue and product details
+- Registration and sign-in
+- Shopping cart and authenticated checkout
+- Customer account and order history
+- Product reviews
+- Separate administrator area for application data management
 
-| Assessment record | Test focus | Recorded outcome |
-|---|---|---|
-| [**Authentication Weaknesses**](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/authentication-weaknesses.html) | Username enumeration and a controlled password-guessing test using Burp Suite Intruder Sniper | Username enumeration confirmed. The four-payload password test recorded two HTTP 401 responses, one HTTP 200 response, and one request error without an HTTP status. |
-| [**Broken Access Control — IDOR**](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/idor.html) | Whether one authenticated customer could retrieve another customer's order by changing the order identifier | Confirmed in the controlled test environment. |
-| [**Sensitive Information Disclosure**](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/information-disclosure.html) | Customer email addresses returned by the public Reviews API | Confirmed in an unauthenticated API response. |
-| [**Rate Limiting Race Condition**](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/rate-limiting-race-condition.html) | Concurrent login requests against a non-atomic failed-attempt check | Confirmed in the controlled concurrency test. |
+The application is fictional and intended for authorised exercises only. It uses synthetic accounts and data; it is not a production store and must not be used for real transactions or customer information.
 
-**Evidence distinction:** the password-guessing exercise is documented as a controlled test, not as a separate confirmed vulnerability. The reports distinguish observed evidence from interpretation and remediation advice.
+## 04 / Testing toolkit & technique
 
-## How the two components connect
+**Primary testing tool:** Burp Suite Community Edition.
 
-The Academy and Probe Shop are deployed separately. The assessment reports provide the explanation and link to the relevant lab page or API endpoint. Burp Suite Community Edition is used to intercept, inspect, and modify HTTP traffic during authorised testing.
+| Testing activity | Assessment purpose |
+|---|---|
+| HTTP interception and inspection | Establish what the client sends and what the application returns. |
+| Parameter manipulation | Examine server-side handling of object identifiers and user-controlled values. |
+| Authentication response comparison | Identify observable differences in account and sign-in behaviour. |
+| API response inspection | Review data exposed by application endpoints and unauthenticated routes. |
+| Controlled concurrent requests | Examine race conditions in request-sensitive controls. |
+| Evidence capture | Preserve relevant requests, responses, and observations for reporting. |
+
+The tool is used to test the lab's behaviour, not to imply that a scanner or automated tool independently proves a vulnerability.
+
+## 05 / Assessment architecture
 
 ```mermaid
-flowchart LR
-    A[ Learner / Assessor ] --> B[ Security Assessment Academy ]
-    A --> C[ Probe Shop Lab ]
-    B --> D[ Assessment Reports ]
-    D --> E[ Methodology ]
-    D --> F[ Evidence and Observations ]
-    D --> G[ Impact and Remediation ]
-    D --> H[ Lab Links ]
-    H --> C
-    I[ Burp Suite Community Edition ] -->|Inspect authorised traffic| C
-    C --> J[ Cloudflare Pages Functions ]
-    J --> K[ Cloudflare D1 ]
+flowchart TB
+    T[Authorised tester] --> A[Security Assessment Academy]
+    T --> P[Probe Shop]
+    A --> R[Assessment reports]
+    R --> M[Methodology and scope]
+    R --> E[Evidence and observations]
+    R --> I[Impact and remediation]
+    R --> L[Relevant lab routes]
+    L --> P
+    B[Burp Suite Community Edition] <-->|Intercept / inspect / modify| P
+    P --> F[Cloudflare Pages Functions]
+    F --> D[(Cloudflare D1)]
 ```
 
-The Academy is hosted on GitHub Pages. Probe Shop is hosted on Cloudflare Pages, with its API implemented through Pages Functions and its application data stored in Cloudflare D1.
-
-## Probe Shop: the practice environment
-
-Probe Shop is a purpose-built fictional storefront. Its customer journey includes:
-
-- Product browsing and product details
-- Customer registration and sign-in
-- Shopping cart
-- Authenticated checkout
-- Customer order history
-- Customer reviews
-- A separate administrator area for managing application data
-
-Selected weaknesses are intentionally retained for the planned security exercises. Probe Shop is a lab, not a production store. It uses synthetic accounts and data and is not intended for real purchases or real customer information.
-
-## Testing approach
-
-Burp Suite Community Edition supports the practical assessment activities, including:
-
-| Activity | Why it is used |
+| Layer | Implementation |
 |---|---|
-| Intercept HTTP traffic | Observe requests and responses exchanged with the lab. |
-| Inspect and modify parameters | Examine how the application handles identifiers and user-controlled input. |
-| Compare authentication responses | Record differences that may reveal account or authentication behaviour. |
-| Inspect API response fields | Identify information returned by application endpoints. |
-| Observe concurrent requests | Examine behaviour when requests reach a control at nearly the same time. |
-| Capture supporting evidence | Preserve observations for the corresponding assessment report. |
+| Academy frontend | HTML5, CSS3, JavaScript |
+| Academy delivery | GitHub Pages |
+| Probe Shop frontend | HTML5, CSS3, JavaScript |
+| Lab delivery | Cloudflare Pages |
+| Application API | Cloudflare Pages Functions |
+| Data store | Cloudflare D1 (SQLite) |
+| Assessment tooling | Burp Suite Community Edition |
+| Source control | Git / GitHub |
 
-Testing is restricted to Probe Shop or other systems for which explicit authorisation has been granted.
+The Academy and lab are deployed independently. Report pages connect the written assessment to the relevant Probe Shop page or API endpoint.
 
-## Evidence handling
+## 06 / Evidence register
 
-The original assessment material is retained in the repository:
+Evidence is retained as part of the project record:
 
-- **86 original screenshots** are stored in `academy/assets/evidence/original-source/`.
+- **86 original screenshots** are stored under `academy/assets/evidence/original-source/`.
 - **Five selected source images** are embedded in the relevant assessment reports.
-- The accounts and passwords visible in the lab evidence are synthetic test data.
+- Lab accounts and passwords shown in the evidence are synthetic test data.
 
-Before wider publication, screenshots should be checked for operational credentials, reusable session tokens, or information belonging to real people. Evidence should support the stated finding; it should not be treated as proof of claims it does not demonstrate.
+A screenshot is supporting material, not a conclusion by itself. Each claim should be traceable to the relevant behaviour observed during the test. Before public distribution, review images for operational credentials, reusable session tokens, and personal information.
 
-## Implementation notes
-
-| Layer | Technology | Responsibility |
-|---|---|---|
-| Academy frontend | HTML5, CSS3, JavaScript | Learning pages and assessment reports |
-| Academy hosting | GitHub Pages | Publishes the educational website |
-| Probe Shop frontend | HTML5, CSS3, JavaScript | Fictional e-commerce user interface |
-| Probe Shop hosting | Cloudflare Pages | Publishes the lab application |
-| Backend/API | Cloudflare Pages Functions | Handles application API requests |
-| Database | Cloudflare D1 (SQLite) | Stores lab application data |
-| Security testing | Burp Suite Community Edition | Intercepts and examines authorised HTTP traffic |
-| Version control | Git and GitHub | Source history and project collaboration |
-
-The implementation uses standard web technologies and a lightweight architecture without a large frontend framework.
-
-## Repository map
+## 07 / Repository map
 
 ```text
-.
+authentication-security-academy/
 ├── academy/
 │   ├── index.html
 │   ├── about.html
@@ -166,29 +160,9 @@ The implementation uses standard web technologies and a lightweight architecture
 │   │   ├── information-disclosure.html
 │   │   └── rate-limiting-race-condition.html
 │   └── probe/
-│       ├── index.html
-│       ├── products.html
-│       ├── product.html
-│       ├── login.html
-│       ├── register.html
-│       ├── cart.html
-│       ├── checkout.html
-│       ├── account.html
-│       ├── orders.html
-│       ├── css/
-│       ├── js/
-│       │   ├── main.js
-│       │   ├── auth.js
-│       │   ├── session.js
-│       │   ├── product.js
-│       │   └── catalogue.js
+│       ├── customer storefront pages
+│       ├── css/ and js/
 │       ├── admin/
-│       │   ├── login.html
-│       │   ├── index.html
-│       │   ├── products.html
-│       │   ├── orders.html
-│       │   ├── customers.html
-│       │   └── reviews.html
 │       └── functions/
 │           ├── _utils/
 │           └── api/
@@ -205,37 +179,43 @@ The implementation uses standard web technologies and a lightweight architecture
 └── README.md
 ```
 
-## Project progress
+## 08 / Project state
 
-The project has established the connected Academy and Probe Shop components, deployed both websites, connected the Probe Shop API to D1, implemented the core customer shopping journey, and built an administrator area.
+**Established**
 
-The four current assessment areas have been tested and documented. Five selected original evidence images are connected to the four assessment reports.
+- Academy and Probe Shop components created and deployed.
+- Probe Shop API connected to Cloudflare D1.
+- Core customer shopping journey implemented.
+- Administrator area implemented.
+- Four assessment areas tested and documented.
+- Selected original evidence images embedded in the reports.
 
-Remaining documentation work includes a final accuracy review and capturing a dedicated screenshot of the HTTP 429 follow-up response if that result is to be illustrated visually.
+**Documentation follow-up**
 
-## Responsible-use boundaries
+- Complete a final accuracy review.
+- Capture a dedicated screenshot of the HTTP 429 follow-up response if it is to be included as visual evidence.
 
-- Test only Probe Shop or systems for which explicit authorisation has been granted.
+## 09 / Responsible testing
+
+This portfolio documents work in a controlled learning environment.
+
+- Test Probe Shop or systems for which explicit authorisation has been granted.
 - Use synthetic accounts and test data.
-- Do not use the lab to target real services or real customer accounts.
-- Do not publish operational credentials or reusable session tokens in screenshots.
-- Treat Probe Shop as an educational environment, not a production e-commerce service.
+- Do not target real customer accounts or unrelated services.
+- Do not publish operational credentials or reusable session tokens.
+- Treat Probe Shop as a deliberately vulnerable lab, not a production application.
 
 ---
 
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=13&duration=3300&pause=1000&color=C18A45&center=true&vCenter=true&width=720&lines=OBSERVE+CAREFULLY.;KEEP+THE+EVIDENCE.;MAKE+THE+REMEDIATION+CLEAR." alt="Security Field Notes closing statement"/>
+**END OF DOSSIER**  
+`0xD1VINE  /  WEB APPLICATION SECURITY`
 
-<br/><br/>
+*Understand the request. Verify the weakness. Preserve the proof.*
 
-**SECURITY ASSESSMENT AND PENETRATION TESTING ACADEMY**
+[ACADEMY](https://ireogueche.github.io/authentication-security-academy/) &nbsp; ◈ &nbsp; [PROBE SHOP](https://authentication-security-academy.pages.dev/) &nbsp; ◈ &nbsp; [ASSESSMENT REPORTS](https://ireogueche.github.io/authentication-security-academy/vulnerabilities/)
 
-<sub>Tech4Youth Advanced ICT Skills Training Programme · Cybersecurity</sub>  
-<sub>STREAM 1 · COHORT 1 · 2026</sub>
-
-<br/>
-
-*Capstone Project by Divinegift Ireogueche*
+<sub>Tech4Youth Advanced ICT Skills Training Programme · Cybersecurity · 2026</sub>
 
 </div>
