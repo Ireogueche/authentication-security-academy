@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">0xD1VINE Offensive Security</title>
+<desc id="desc">A dark cyber assessment header with animated cyan, violet and amber accents, a subtle scan line and technical grid.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07111f"/><stop offset=".55" stop-color="#10152c"/><stop offset="1" stop-color="#071b25"/></linearGradient>
+  <linearGradient id="neon" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#35e7ff"><animate attributeName="stop-color" values="#35e7ff;#9b7bff;#ffb454;#35e7ff" dur="9s" repeatCount="indefinite"/></stop><stop offset=".52" stop-color="#a78bfa"><animate attributeName="stop-color" values="#a78bfa;#ffb454;#35e7ff;#a78bfa" dur="9s" repeatCount="indefinite"/></stop><stop offset="1" stop-color="#ffb454"><animate attributeName="stop-color" values="#ffb454;#35e7ff;#a78bfa;#ffb454" dur="9s" repeatCount="indefinite"/></stop></linearGradient>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#8aa6c1" stroke-opacity=".09" stroke-width="1"/></pattern>
+  <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="clip"><rect x="1" y="1" width="1198" height="358" rx="22"/></clipPath>
+</defs>
+<g clip-path="url(#clip)">
+<rect width="1200" height="360" fill="url(#bg)"/><rect width="1200" height="360" fill="url(#grid)"/>
+<path d="M0 285H1200" stroke="#6be7ff" stroke-opacity=".14"/>
+<path d="M850 0L1200 0 1200 360 1010 360Z" fill="#1d2a48" opacity=".35"/>
+<circle cx="1015" cy="145" r="175" fill="none" stroke="url(#neon)" stroke-opacity=".22" stroke-width="1.5"/>
+<circle cx="1015" cy="145" r="132" fill="none" stroke="#67e8f9" stroke-opacity=".15" stroke-dasharray="4 10"/>
+<path d="M860 145H1170M1015 0V290" stroke="#67e8f9" stroke-opacity=".13"/>
+<g font-family="monospace" fill="#9fb4c9" font-size="12" letter-spacing="3"><text x="72" y="62">FIELD DOSSIER  /  WEB APPLICATION SECURITY</text><text x="72" y="310">RECON  ·  VALIDATE  ·  DOCUMENT  ·  REMEDIATE</text></g>
+<text x="68" y="166" font-family="Arial,Helvetica,sans-serif" font-size="65" font-weight="800" letter-spacing="1" fill="#f4f8ff">0xD1VINE</text>
+<text x="72" y="213" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" letter-spacing="6" fill="url(#neon)" filter="url(#glow)">OFFENSIVE SECURITY</text>
+<rect x="72" y="238" width="440" height="3" rx="2" fill="url(#neon)"/>
+<g transform="translate(900 92)" font-family="monospace">
+<rect width="230" height="122" rx="10" fill="#081421" stroke="#6be7ff" stroke-opacity=".35"/>
+<text x="18" y="25" font-size="10" fill="#6be7ff" letter-spacing="2">ASSESSMENT STATUS</text>
+<circle cx="20" cy="49" r="4" fill="#49e6b1"><animate attributeName="opacity" values="1;.25;1" dur="1.8s" repeatCount="indefinite"/></circle>
+<text x="34" y="53" font-size="11" fill="#dce8f4">EVIDENCE-LED TESTING</text>
+<path d="M18 70H210M18 88H176M18 106H195" stroke="url(#neon)" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+</g>
+<rect x="-2" y="0" width="1204" height="2" fill="url(#neon)" opacity=".8"/>
+<rect x="0" y="0" width="1200" height="360" fill="none" stroke="url(#neon)" stroke-opacity=".65" stroke-width="2"/>
+<path d="M0 0H1200V360H0Z" fill="none" stroke="#b8d5ed" stroke-opacity=".08" stroke-width="12"/>
+</g></svg>
